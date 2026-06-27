@@ -3,7 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany; // Tambahkan ini
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Carbon\Carbon;
 
 class Tryout extends Model
 {
@@ -18,14 +19,11 @@ class Tryout extends Model
         'status'
     ];
 
-    /**
-     * Relasi ke model Question (Satu Tryout punya banyak Soal)
-     */
     public function questions(): HasMany
     {
         return $this->hasMany(Question::class);
     }
-    
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -34,4 +32,13 @@ class Tryout extends Model
     protected $casts = [
         'schedule' => 'datetime',
     ];
+
+    // CEK APAKAH TRYOUT SUDAH SELESAI
+    public function isFinished()
+    {
+        return now()->greaterThanOrEqualTo(
+            Carbon::parse($this->schedule)
+                ->addMinutes($this->duration)
+        );
+    }
 }

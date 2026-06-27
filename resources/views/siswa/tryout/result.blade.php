@@ -142,7 +142,7 @@
 
                         {{-- Opsi Jawaban --}}
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
-                            @foreach($q->options as $opt)
+                            @foreach(($q->options ?? []) as $opt)
                                 @php
                                     $isCorrectKey = $opt->is_correct;
                                     $isUserChoice = !empty($userAnswerLabel) && (strtoupper($userAnswerLabel) === strtoupper($opt->option_label));

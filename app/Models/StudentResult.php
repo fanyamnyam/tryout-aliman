@@ -28,6 +28,6 @@ class StudentResult extends Model
     // Relasi ke Tryout
     public function tryout()
     {
-        return $this->belongsTo(Tryout::class);
+        return $this->belongsTo(Tryout::class, 'tryout_id');
     }
 }

@@ -134,12 +134,14 @@
 
             {{-- Opsi Jawaban 2 Kolom --}}
             <table class="options-table">
-                @foreach($q->options->chunk(2) as $chunk)
+               @foreach(collect($q->options ?? [])->chunk(2) as $chunk)
                     <tr>
                         @foreach($chunk as $opt)
                             @php
-                                $isCorrectKey = $opt->is_correct;
-                                $isUserChoice = !empty($userAnswerLabel) && (strtoupper($userAnswerLabel) === strtoupper($opt->option_label));
+                                // Kita harus memastikan $opt adalah object agar bisa diakses
+                                $opt = (object) $opt; 
+                                $isCorrectKey = $opt->is_correct ?? false;
+                                $isUserChoice = !empty($userAnswerLabel) && (strtoupper($userAnswerLabel) === strtoupper($opt->option_label ?? ''));
                                 
                                 $statusClass = '';
                                 $statusText = '';

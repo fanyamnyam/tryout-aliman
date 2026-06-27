@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Question extends Model
 {
-    use HasFactory; // Opsional tapi disarankan ada
+    use HasFactory;
 
     protected $fillable = [
         'tryout_id', 
@@ -16,24 +16,25 @@ class Question extends Model
         'order', 
         'question_image', 
         'explanation_image',
-        'type',             // 🔥 Tambahan dari sistem soal dinamis
-        'options',          // 🔥 Kolom JSON
-        'correct_answer',   // 🔥 Kolom JSON
+        'type',
+        'options',
+        'correct_answer',
     ];
 
-    // 🔥 Beritahu Laravel kalau options dan correct_answer itu berbentuk Array/JSON
+    /**
+     * 🔥 CASTING: Mengubah JSON di database menjadi array PHP.
+     * Jika database null, Laravel akan otomatis mengembalikan [] (array kosong)
+     */
     protected $casts = [
         'options' => 'array',
         'correct_answer' => 'array',
     ];
 
-    // 🔥 Memperbarui jam updated_at di tabel tryout setiap kali soal diubah
+    // Memperbarui jam updated_at di tabel tryout setiap kali soal diubah
     protected $touches = ['tryout'];
 
-    // Relasi ke tabel tryout (TETAP AMAN)
     public function tryout()
     {
         return $this->belongsTo(Tryout::class);
     }
-
 }

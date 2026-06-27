@@ -24,12 +24,8 @@ class CheckRole
 
         $user = Auth::user();
 
-        // 🔥 DEBUG (WAJIB COBA)
-        // dd($user->role, $roles);
-
-        // ❌ Kalau role tidak sesuai
         if (!in_array($user->role, $roles)) {
-            abort(403); // ❗ JANGAN redirect ke siswa
+            abort(403); 
         }
 
         return $next($request);
