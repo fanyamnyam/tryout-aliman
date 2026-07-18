@@ -15,9 +15,9 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
-            $table->text('question'); // isi soal
+            $table->text('question');
 
-            $table->text('explanation')->nullable(); // 🔥 pembahasan
+            $table->text('explanation')->nullable();
 
             $table->timestamps();
         });

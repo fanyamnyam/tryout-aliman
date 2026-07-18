@@ -72,7 +72,7 @@
                     <div class="text-right">
                         <h3 class="text-slate-400 font-bold text-xs uppercase tracking-widest">Data Orang Tua</h3>
                         <div class="flex items-baseline justify-end gap-2 mt-1">
-                            <span class="text-6xl font-black text-slate-800 tracking-tighter">{{ $ortuCount }}</span>
+                            <span class="text-6xl font-black text-slate-800 tracking-tighter">{{ $orang_tuaCount }}</span>
                         </div>
                     </div>
                 </div>

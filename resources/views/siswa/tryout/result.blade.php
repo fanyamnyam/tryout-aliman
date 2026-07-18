@@ -6,7 +6,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
             <div class="flex items-start gap-4">
                 {{-- Tombol Back Dinamis --}}
-                <a href="{{ auth()->user()->role === 'ortu' ? route('ortu.laporan.index') : route('siswa.laporan.index') }}" 
+                <a href="{{ auth()->user()->role === 'orang_tua' ? route('orang_tua.laporan.index') : route('siswa.laporan.index') }}" 
                 class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
                     <i class="ph-bold ph-arrow-left"></i>
                 </a>
@@ -99,23 +99,101 @@
         <div class="space-y-6">
             @forelse($tryout->questions as $index => $q)
                 @php
-                    $userAns = collect($answersData)->firstWhere('question_id', $q->id);
-                    $userAnswerLabel = $userAns['user_answer'] ?? null;
-                    
-                    if(trim($userAnswerLabel) === '') {
-                        $userAnswerLabel = null;
+                    $tipeSoal = $q->type ?? 'pilihan_ganda';
+                    $userAns = collect($answersData)->firstWhere('question_id', $q->id) ?? [];
+                    $rawUserAnswer = $userAns['user_answer'] ?? null;
+                    $isUserCorrect = $userAns['is_correct'] ?? false;
+
+                    $rawCorrectAnswer = $q->correct_answer ?? [];
+                    if (is_string($rawCorrectAnswer)) {
+                        $decodedCorrect = json_decode($rawCorrectAnswer, true);
+                        $rawCorrectAnswer = json_last_error() === JSON_ERROR_NONE ? $decodedCorrect : $rawCorrectAnswer;
                     }
 
-                    $isUserCorrect = $userAns['is_correct'] ?? false;
+                    if ($tipeSoal === 'benar_salah') {
+                        $userAnswerMap = [];
+                        foreach ((array) $rawUserAnswer as $key => $value) {
+                            $userAnswerMap[strtoupper((string) $key)] = strtolower((string) $value);
+                        }
+
+                        $correctMap = [];
+                        foreach ((array) $rawCorrectAnswer as $key => $value) {
+                            $correctMap[strtoupper((string) $key)] = strtolower((string) $value);
+                        }
+
+                        $userAnswerLabels = [];
+                        $correctLabels = [];
+                        $hasAnswer = count($userAnswerMap) > 0;
+                    } else {
+                        $userAnswerSource = is_array($rawUserAnswer) ? $rawUserAnswer : [$rawUserAnswer];
+                        $userAnswerLabels = array_values(array_filter(array_map(fn($value) => strtoupper(trim((string) $value)), $userAnswerSource)));
+
+                        $correctSource = is_array($rawCorrectAnswer) ? $rawCorrectAnswer : [$rawCorrectAnswer];
+                        $correctLabels = array_values(array_filter(array_map(fn($value) => strtoupper(trim((string) $value)), $correctSource)));
+
+                        $userAnswerMap = [];
+                        $correctMap = [];
+                        $hasAnswer = count($userAnswerLabels) > 0;
+                    }
+
+                    $rawOptions = $q->options ?? [];
+                    if (is_string($rawOptions)) {
+                        $decodedOptions = json_decode($rawOptions, true);
+                        $rawOptions = json_last_error() === JSON_ERROR_NONE ? $decodedOptions : [];
+                    }
+                    if (!is_array($rawOptions) && !($rawOptions instanceof \Illuminate\Support\Collection)) {
+                        $rawOptions = [];
+                    }
+
+                    $alphabet = ['A', 'B', 'C', 'D', 'E', 'F'];
+                    $normalizedOptions = [];
+                    $idx = 0;
+
+                    $typeBadgeClass = match ($tipeSoal) {
+                        'ganda_kompleks' => 'bg-purple-50 text-purple-600 border border-purple-100',
+                        'benar_salah' => 'bg-amber-50 text-amber-600 border border-amber-100',
+                        default => 'bg-slate-50 text-slate-500 border border-slate-200',
+                    };
+
+                    foreach ($rawOptions as $key => $opt) {
+                        $label = is_string($key) && !is_numeric($key) ? strtoupper($key) : ($alphabet[$idx] ?? strtoupper((string) $key));
+                        $text = '';
+                        $image = null;
+                        $isCorrectFromOption = false;
+
+                        if (is_array($opt) || is_object($opt)) {
+                            $optArray = (array) $opt;
+                            $label = strtoupper((string) ($optArray['option_label'] ?? $optArray['label'] ?? $label));
+                            $text = $optArray['option_text'] ?? $optArray['text'] ?? $optArray['statement'] ?? $optArray['value'] ?? '';
+                            $image = $optArray['option_image'] ?? $optArray['image'] ?? null;
+                            $isCorrectFromOption = !empty($optArray['is_correct']) || !empty($optArray['correct']);
+                        } else {
+                            $text = (string) $opt;
+                        }
+
+                        if ($isCorrectFromOption && !in_array($label, $correctLabels, true)) {
+                            $correctLabels[] = $label;
+                        }
+
+                        $normalizedOptions[] = [
+                            'label' => $label,
+                            'text' => $text,
+                            'image' => $image,
+                        ];
+                        $idx++;
+                    }
                 @endphp
 
-                <div class="bg-white rounded-[24px] shadow-sm border {{ $isUserCorrect ? 'border-emerald-200' : (!empty($userAnswerLabel) ? 'border-red-200' : 'border-slate-200') }} overflow-hidden">
+                <div class="bg-white rounded-[24px] shadow-sm border {{ $isUserCorrect ? 'border-emerald-200' : ($hasAnswer ? 'border-red-200' : 'border-slate-200') }} overflow-hidden">
                     <div class="p-8">
                         {{-- Badge Status Soal --}}
                         <div class="flex items-center justify-between mb-6">
-                            <span class="bg-blue-50 text-[#0052CC] px-4 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider">Soal {{ $index + 1 }}</span>
-                            
-                            @if(empty($userAnswerLabel))
+                            <div class="flex items-center gap-2">
+                                <span class="bg-blue-50 text-[#0052CC] px-4 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider">Soal {{ $index + 1 }}</span>
+                                <span class="{{ $typeBadgeClass }} px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider">{{ ucwords(str_replace('_', ' ', $tipeSoal)) }}</span>
+                            </div>
+
+                            @if(!$hasAnswer)
                                 <span class="flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-3 py-1 rounded-md">
                                     <i class="ph-fill ph-warning-circle text-base"></i> Tidak Dijawab
                                 </span>
@@ -132,7 +210,7 @@
 
                         {{-- Teks Soal --}}
                         <div class="mb-6">
-                            <p class="text-sm font-medium text-slate-800 leading-relaxed mb-4">{{ $q->question }}</p>
+                            <div class="text-sm font-medium text-slate-800 leading-relaxed mb-4">{!! $q->question !!}</div>
                             @if($q->question_image)
                                 <div class="rounded-xl overflow-hidden border border-slate-100 inline-block bg-slate-50">
                                     <img src="{{ asset('storage/' . $q->question_image) }}" class="max-h-52 w-auto object-contain">
@@ -141,59 +219,112 @@
                         </div>
 
                         {{-- Opsi Jawaban --}}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
-                            @foreach(($q->options ?? []) as $opt)
-                                @php
-                                    $isCorrectKey = $opt->is_correct;
-                                    $isUserChoice = !empty($userAnswerLabel) && (strtoupper($userAnswerLabel) === strtoupper($opt->option_label));
-                                    
-                                    $bgColor = 'bg-slate-50/50 border-slate-200';
-                                    $textColor = 'text-slate-500 font-medium';
-                                    $badgeColor = 'bg-white text-slate-400 border border-slate-200';
-                                    $icon = '';
-                                    $statusLabel = '';
+                        @if($tipeSoal === 'benar_salah')
+                            <div class="overflow-hidden border border-slate-200 rounded-2xl shadow-sm mb-8">
+                                <table class="w-full text-left border-collapse bg-white text-sm">
+                                    <thead class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 font-bold">
+                                        <tr>
+                                            <th class="px-4 py-3">Pernyataan</th>
+                                            <th class="px-2 py-3 text-center w-20">Benar</th>
+                                            <th class="px-2 py-3 text-center w-20">Salah</th>
+                                            <th class="px-4 py-3 text-center w-40">Koreksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        @foreach($normalizedOptions as $opt)
+                                            @php
+                                                $label = strtoupper($opt['label']);
+                                                $correctValue = $correctMap[$label] ?? null;
+                                                $userValue = $userAnswerMap[$label] ?? null;
+                                                $isRowCorrect = $userValue !== null && $correctValue !== null && $userValue === $correctValue;
 
-                                    if ($isCorrectKey && $isUserChoice) {
-                                        $bgColor = 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-100';
-                                        $textColor = 'text-emerald-700 font-bold';
-                                        $badgeColor = 'bg-emerald-500 text-white border-emerald-500';
-                                        $icon = '<i class="ph-fill ph-check-circle text-emerald-500 text-2xl ml-auto shrink-0"></i>';
-                                        $statusLabel = '<span class="text-[10px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded uppercase tracking-wider ml-2">Jawaban Kamu ✓</span>';
-                                    } elseif ($isCorrectKey && !$isUserChoice) {
-                                        $bgColor = 'bg-emerald-50/30 border-emerald-400 border-dashed';
-                                        $textColor = 'text-emerald-600 font-bold';
-                                        $badgeColor = 'bg-emerald-100 text-emerald-600 border border-emerald-200';
-                                        $icon = '<i class="ph-fill ph-check-circle text-emerald-400 text-2xl ml-auto shrink-0 opacity-60"></i>';
-                                        $statusLabel = '<span class="text-[10px] font-black bg-emerald-50 text-emerald-500 px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-wider ml-2">Kunci Jawaban</span>';
-                                    } elseif (!$isCorrectKey && $isUserChoice) {
-                                        $bgColor = 'bg-red-50 border-red-500 ring-2 ring-red-100';
-                                        $textColor = 'text-red-700 font-bold';
-                                        $badgeColor = 'bg-red-500 text-white border-red-500';
-                                        $icon = '<i class="ph-fill ph-x-circle text-red-500 text-2xl ml-auto shrink-0"></i>';
-                                        $statusLabel = '<span class="text-[10px] font-black bg-red-100 text-red-700 px-2 py-0.5 rounded uppercase tracking-wider ml-2">Jawaban Kamu ✗</span>';
-                                    }
-                                @endphp
+                                                $benarClass = $correctValue === 'benar' ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-300';
+                                                $salahClass = $correctValue === 'salah' ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-300';
 
-                                <div class="flex items-center gap-3 p-4 rounded-xl border {{ $bgColor }} transition-all">
-                                    <div class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-black {{ $badgeColor }}">
-                                        {{ $opt->option_label }}
-                                    </div>
-                                    <div class="flex flex-col gap-1.5 w-full">
-                                        <div class="flex items-center flex-wrap">
-                                            @if($opt->option_text)
-                                                <span class="text-sm {{ $textColor }}">{{ $opt->option_text }}</span>
+                                                if ($userValue === 'benar' && !$isRowCorrect) $benarClass = 'bg-red-50 border-red-300 text-red-700';
+                                                if ($userValue === 'salah' && !$isRowCorrect) $salahClass = 'bg-red-50 border-red-300 text-red-700';
+                                            @endphp
+                                            <tr>
+                                                <td class="px-4 py-3 text-slate-700 font-medium">
+                                                    <span class="font-black text-slate-500 mr-2">{{ $label }}.</span>{!! $opt['text'] !!}
+                                                    @if($opt['image'])
+                                                        <img src="{{ asset('storage/' . $opt['image']) }}" class="max-h-20 w-auto object-contain rounded-md border border-slate-200 shadow-sm bg-white mt-2">
+                                                    @endif
+                                                </td>
+                                                <td class="px-2 py-3 text-center"><span class="inline-flex items-center justify-center min-w-10 px-2 py-1 rounded-lg border text-[10px] font-black {{ $benarClass }}">{{ ($userValue === 'benar' || $correctValue === 'benar') ? ($benarClass === 'bg-red-50 border-red-300 text-red-700' ? 'X' : 'V') : '-' }}</span></td>
+                                                <td class="px-2 py-3 text-center"><span class="inline-flex items-center justify-center min-w-10 px-2 py-1 rounded-lg border text-[10px] font-black {{ $salahClass }}">{{ ($userValue === 'salah' || $correctValue === 'salah') ? ($salahClass === 'bg-red-50 border-red-300 text-red-700' ? 'X' : 'V') : '-' }}</span></td>
+                                                <td class="px-4 py-3 text-center">
+                                                    @if($isRowCorrect)
+                                                        <span class="text-[10px] font-black bg-emerald-100 text-emerald-700 px-2 py-1 rounded uppercase tracking-wider">Benar</span>
+                                                    @else
+                                                        <span class="text-[10px] font-black bg-red-100 text-red-700 px-2 py-1 rounded uppercase tracking-wider">Kunci: {{ ucfirst($correctValue ?? '-') }}</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
+                                @foreach($normalizedOptions as $opt)
+                                    @php
+                                        $label = strtoupper($opt['label']);
+                                        $isCorrectKey = in_array($label, $correctLabels, true);
+                                        $isUserChoice = in_array($label, $userAnswerLabels, true);
+
+                                        $bgColor = 'bg-slate-50/50 border-slate-200';
+                                        $textColor = 'text-slate-500 font-medium';
+                                        $badgeColor = 'bg-white text-slate-400 border border-slate-200';
+                                        $icon = '';
+                                        $statusLabel = '';
+
+                                        if ($isCorrectKey && $isUserChoice) {
+                                            $bgColor = 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-100';
+                                            $textColor = 'text-emerald-700 font-bold';
+                                            $badgeColor = 'bg-emerald-500 text-white border-emerald-500';
+                                            $icon = '<i class="ph-fill ph-check-circle text-emerald-500 text-2xl ml-auto shrink-0"></i>';
+                                            $statusLabel = '<span class="text-[10px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded uppercase tracking-wider ml-2">Jawaban Kamu</span>';
+                                        } elseif ($isCorrectKey) {
+                                            $bgColor = 'bg-emerald-50/30 border-emerald-400 border-dashed';
+                                            $textColor = 'text-emerald-600 font-bold';
+                                            $badgeColor = 'bg-emerald-100 text-emerald-600 border border-emerald-200';
+                                            $icon = '<i class="ph-fill ph-check-circle text-emerald-400 text-2xl ml-auto shrink-0 opacity-60"></i>';
+                                            $statusLabel = '<span class="text-[10px] font-black bg-emerald-50 text-emerald-500 px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-wider ml-2">Kunci Jawaban</span>';
+                                        } elseif ($isUserChoice) {
+                                            $bgColor = 'bg-red-50 border-red-500 ring-2 ring-red-100';
+                                            $textColor = 'text-red-700 font-bold';
+                                            $badgeColor = 'bg-red-500 text-white border-red-500';
+                                            $icon = '<i class="ph-fill ph-x-circle text-red-500 text-2xl ml-auto shrink-0"></i>';
+                                            $statusLabel = '<span class="text-[10px] font-black bg-red-100 text-red-700 px-2 py-0.5 rounded uppercase tracking-wider ml-2">Jawaban Kamu</span>';
+                                        }
+                                    @endphp
+
+                                    <div class="flex items-center gap-3 p-4 rounded-xl border {{ $bgColor }} transition-all">
+                                        <div class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-black {{ $badgeColor }}">
+                                            @if($tipeSoal === 'ganda_kompleks')
+                                                <i class="ph-bold {{ $isUserChoice ? 'ph-check-square' : 'ph-square' }}"></i>
+                                            @else
+                                                {{ $label }}
                                             @endif
-                                            {!! $statusLabel !!}
                                         </div>
-                                        
-                                        @if($opt->option_image)
-                                            <img src="{{ asset('storage/' . $opt->option_image) }}" class="max-h-20 w-auto object-contain rounded-md border border-slate-200 shadow-sm bg-white mt-1">
-                                        @endif
+                                        <div class="flex flex-col gap-1.5 w-full">
+                                            <div class="flex items-center flex-wrap">
+                                                @if($opt['text'])
+                                                    <span class="text-sm {{ $textColor }}">{!! $opt['text'] !!}</span>
+                                                @endif
+                                                {!! $statusLabel !!}
+                                            </div>
+
+                                            @if($opt['image'])
+                                                <img src="{{ asset('storage/' . $opt['image']) }}" class="max-h-20 w-auto object-contain rounded-md border border-slate-200 shadow-sm bg-white mt-1">
+                                            @endif
+                                        </div>
+                                        {!! $icon !!}
                                     </div>
-                                    {!! $icon !!}
-                                </div>
-                            @endforeach
-                        </div>
+                                @endforeach
+                            </div>
+                        @endif
 
                         {{-- Box Pembahasan --}}
                         <div class="bg-blue-50/50 rounded-2xl p-6 border border-blue-100 relative overflow-hidden">
@@ -202,7 +333,7 @@
                                 <i class="ph-bold ph-lightbulb text-lg"></i>
                                 <span class="font-black uppercase tracking-widest text-[10px]">Pembahasan</span>
                             </div>
-                            <p class="text-slate-700 text-sm leading-relaxed mb-4">{{ $q->explanation }}</p>
+                            <div class="text-slate-700 text-sm leading-relaxed mb-4">{!! $q->explanation !!}</div>
                             @if($q->explanation_image)
                                 <div class="rounded-lg overflow-hidden border border-slate-200 inline-block bg-white p-1">
                                     <img src="{{ asset('storage/' . $q->explanation_image) }}" class="max-h-40 w-auto object-contain rounded-md">

@@ -26,7 +26,7 @@
 
             {{-- Label Role Dinamis --}}
             <p class="text-[10px] opacity-60 uppercase tracking-widest font-black">
-                @if(auth()->user()->role === 'ortu' && auth()->user()->student)
+                @if(auth()->user()->role === 'orang_tua' && auth()->user()->student)
                     ORANG TUA ({{ auth()->user()->student->name }})
                 @else
                     {{ strtoupper(str_replace('_', ' ', auth()->user()->role ?? '')) }}
@@ -72,9 +72,9 @@
                 <span class="text-sm">Kelola Data Admin</span>
             </a>
 
-            <a href="{{ route('admin.users.index', ['role' => 'ortu']) }}" 
+            <a href="{{ route('admin.users.index', ['role' => 'orang_tua']) }}" 
                class="flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all duration-300 
-               {{ (request('role') == 'ortu' || request('role') == 'orang_tua') ? 'bg-white text-[#0052CC] font-bold shadow-lg' : 'hover:bg-white/10 text-blue-100' }}">
+               {{ (request('role') == 'orang_tua' || request('role') == 'orang_tua') ? 'bg-white text-[#0052CC] font-bold shadow-lg' : 'hover:bg-white/10 text-blue-100' }}">
                 <i class="ph-bold ph-users-three text-xl"></i>
                 <span class="text-sm">Kelola Data Orang Tua</span>
             </a>
@@ -130,20 +130,20 @@
             </a>
         @endif
 
-        {{-- MENU NAVIGASI ORTU --}}
-        @if(auth()->user()->role === 'ortu')
+        {{-- MENU NAVIGASI orang_tua --}}
+        @if(auth()->user()->role === 'orang_tua')
         <div class="mt-8 space-y-2 px-4">
 
             {{-- Menu Dashboard --}}
-            <a href="{{ route('ortu.dashboard') }}" 
-            class="flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all duration-300 group {{ request()->routeIs('ortu.dashboard') ? 'bg-white text-[#0052CC] shadow-lg shadow-blue-900/20' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
+            <a href="{{ route('orang_tua.dashboard') }}" 
+            class="flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all duration-300 group {{ request()->routeIs('orang_tua.dashboard') ? 'bg-white text-[#0052CC] shadow-lg shadow-blue-900/20' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
                 <i class="ph-bold ph-squares-four text-xl"></i>
                 <span class="font-bold text-sm">Dashboard</span>
             </a>
 
             {{-- Menu Laporan Hasil --}}
-            <a href="{{ route('ortu.laporan.index') }}" 
-            class="flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all duration-300 group {{ request()->routeIs('ortu.laporan.*') ? 'bg-white text-[#0052CC] shadow-lg shadow-blue-900/20' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
+            <a href="{{ route('orang_tua.laporan.index') }}" 
+            class="flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all duration-300 group {{ request()->routeIs('orang_tua.laporan.*') ? 'bg-white text-[#0052CC] shadow-lg shadow-blue-900/20' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
                 <i class="ph-bold ph-chart-bar text-xl"></i>
                 <span class="font-bold text-sm">Laporan Hasil</span>
             </a>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Crypt; // 🔥 Ditambahkan untuk enkripsi dua arah
 
 class UserController extends Controller
 {
@@ -32,7 +33,7 @@ class UserController extends Controller
             }
         }
 
-        if ($sortBy === 'nama_anak' && ($role === 'orang_tua' || $role === 'ortu')) {
+        if ($sortBy === 'nama_anak' && ($role === 'orang_tua' || $role === 'orang_tua')) {
             $users = $query->get()->sortBy(function($user) {
                 return $user->student->name ?? '';
             }, SORT_REGULAR, $direction === 'desc')->values();
@@ -58,22 +59,21 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $role = trim($request->role);
-        $isOrtu  = ($role === 'orang_tua' || $role === 'ortu');
+        $isorang_tua  = ($role === 'orang_tua' || $role === 'orang_tua');
         $isAdmin = ($role === 'admin');
         $isGuru  = ($role === 'guru');
         $isSiswa = ($role === 'siswa');
 
-        // 🔥 Ganti NIP jadi Nomor Telepon
-        $label = ($isOrtu || $isAdmin) ? 'Username' : ($isGuru ? 'Nomor Telepon' : 'NISN');
+        $label = ($isorang_tua || $isAdmin) ? 'Username' : ($isGuru ? 'Nomor Telepon' : 'NISN');
 
         $rules = [
             'role'     => 'required',
             'password' => 'required|min:8',
         ];
 
-        if ($isOrtu) {
+        if ($isorang_tua) {
             $rules['username']     = 'required|string|min:3|unique:users,username';
-            $rules['student_nisn'] = 'required|numeric|digits:10|exists:users,username';
+            $rules['student_nisn'] = 'required|numeric|digits_between:9,11|exists:users,username';
         } elseif ($isAdmin) {
             $rules['username'] = 'required|string|min:3|unique:users,username';
             $rules['name']     = 'required|string|max:255';
@@ -82,11 +82,10 @@ class UserController extends Controller
             $rules['name']   = 'required|string|max:255';
             $rules['gender'] = 'required';
             
-            // 🔥 Logika khusus untuk Guru (10-13 digit) vs Siswa (10 digit)
             if ($isGuru) {
                 $rules['username'] = "required|numeric|digits_between:10,13|unique:users,username";
             } else {
-                $rules['username'] = "required|numeric|digits:10|unique:users,username";
+                $rules['username'] = "required|numeric|digits_between:9,11|unique:users,username";
             }
             
             if ($isSiswa) { 
@@ -95,12 +94,11 @@ class UserController extends Controller
             }
         }
 
-        // 🔥 KUSTOMISASI PESAN ERROR
         $messages = [
             'required'       => 'Kolom :attribute tidak boleh kosong.',
             'numeric'        => 'Kolom :attribute harus berupa angka.',
             'digits'         => 'Kolom :attribute harus berjumlah tepat :digits angka.',
-            'digits_between' => 'Kolom :attribute harus berjumlah antara :min hingga :max angka.', // Pesan baru untuk No. Telp
+            'digits_between' => 'Kolom :attribute harus berjumlah antara :min hingga :max angka.',
             'unique'         => ':attribute ini sudah terdaftar, silakan gunakan yang lain.',
             'min'            => 'Kolom :attribute minimal harus :min karakter.',
             'max'            => 'Kolom :attribute maksimal :max karakter.',
@@ -121,13 +119,13 @@ class UserController extends Controller
         $request->validate($rules, $messages, $attributes);
 
         $userData = [
-            'username'       => $request->username,
-            'password'       => Hash::make($request->password),
-            'password_plain' => $request->password,
-            'role'           => $role,
+            'username'           => $request->username,
+            'password'           => Hash::make($request->password),
+            'encrypted_password' => Crypt::encryptString($request->password), // 🔥 Diubah ke format enkripsi aman
+            'role'               => $role,
         ];
 
-        if ($isOrtu) {
+        if ($isorang_tua) {
             $userData['student_nisn'] = $request->student_nisn;
             $userData['name']         = 'Wali Murid';
         } else {
@@ -158,28 +156,25 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $role = trim($user->role);
-        $isOrtu = ($role === 'orang_tua' || $role === 'ortu');
+        $isorang_tua = ($role === 'orang_tua' || $role === 'orang_tua');
         
-        // 🔥 Ganti NIP jadi Nomor Telepon
-        $label = ($isOrtu || $role === 'admin') ? 'Username' : ($role === 'guru' ? 'Nomor Telepon' : 'NISN');
+        $label = ($isorang_tua || $role === 'admin') ? 'Username' : ($role === 'guru' ? 'Nomor Telepon' : 'NISN');
         
         $rules = ['password' => 'nullable|min:8'];
 
-        if ($isOrtu) {
+        if ($isorang_tua) {
             $rules['username']     = "required|string|min:3|unique:users,username,{$user->id}";
-            $rules['student_nisn'] = "required|numeric|digits:10|exists:users,username";
+            $rules['student_nisn'] = "required|numeric|digits_between:9,11|exists:users,username";
         } else {
             $rules['name'] = 'required|string|max:255';
             $rules['gender'] = 'required';
             if ($role === 'admin') {
                 $rules['username'] = "required|string|min:3|unique:users,username,{$user->id}";
             } else {
-                
-                // 🔥 Logika khusus untuk Guru vs Siswa
                 if ($role === 'guru') {
                     $rules['username'] = "required|numeric|digits_between:10,13|unique:users,username,{$user->id}";
                 } else {
-                    $rules['username'] = "required|numeric|digits:10|unique:users,username,{$user->id}";
+                    $rules['username'] = "required|numeric|digits_between:9,11|unique:users,username,{$user->id}";
                 }
                 
                 $rules['class'] = ($role === 'siswa') ? 'required' : 'nullable';
@@ -189,12 +184,11 @@ class UserController extends Controller
             }
         }
 
-        // 🔥 KUSTOMISASI PESAN ERROR UNTUK UPDATE
         $messages = [
             'required'       => 'Kolom :attribute tidak boleh kosong.',
             'numeric'        => 'Kolom :attribute harus berupa angka.',
             'digits'         => 'Kolom :attribute harus berjumlah tepat :digits angka.',
-            'digits_between' => 'Kolom :attribute harus berjumlah antara :min hingga :max angka.', // Pesan baru
+            'digits_between' => 'Kolom :attribute harus berjumlah antara :min hingga :max angka.',
             'unique'         => ':attribute ini sudah digunakan pengguna lain.',
             'min'            => 'Kolom :attribute minimal harus :min karakter.',
             'max'            => 'Kolom :attribute maksimal :max karakter.',
@@ -215,7 +209,7 @@ class UserController extends Controller
 
         $updateData = ['username' => $request->username];
 
-        if ($isOrtu) {
+        if ($isorang_tua) {
             $updateData['student_nisn'] = $request->student_nisn;
         } else {
             $updateData['name']   = $request->name;
@@ -226,7 +220,7 @@ class UserController extends Controller
 
         if ($request->filled('password')) {
             $updateData['password'] = Hash::make($request->password);
-            $updateData['password_plain'] = $request->password;
+            $updateData['encrypted_password'] = Crypt::encryptString($request->password); // 🔥 Diubah ke format enkripsi aman saat update
         }
 
         $user->update($updateData);

@@ -11,7 +11,7 @@
                 </svg>
             </a>
             <h1 class="text-3xl font-black text-[#0052CC] tracking-tight">
-                Tambah Data {{ ($role == 'orang_tua' || $role == 'ortu') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
+                Tambah Data {{ ($role == 'orang_tua' || $role == 'orang_tua') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
             </h1>
         </div>
 
@@ -23,7 +23,7 @@
                 {{-- ==========================================================
                      1. BLOK KHUSUS ORANG TUA 
                      ========================================================== --}}
-                @if($role == 'orang_tua' || $role == 'ortu')
+                @if($role == 'orang_tua' || $role == 'orang_tua')
                     
                     <div class="space-y-2">
                         <label class="block text-sm font-black text-[#0052CC] uppercase tracking-wider">NISN Anak <span class="text-red-500">*</span></label>
@@ -67,7 +67,7 @@
                             @if($role == 'admin') Username @elseif($role == 'guru') Nomor Telepon @else NISN @endif <span class="text-red-500">*</span>
                         </label>
                         <input type="text" name="username" value="{{ old('username') }}" 
-                            placeholder="Masukkan {{ $role == 'admin' ? 'username' : ($role == 'guru' ? 'nomor telepon' : '10 digit NISN') }}" 
+                            placeholder="Masukkan {{ $role == 'admin' ? 'username' : ($role == 'guru' ? 'nomor telepon' : 'NISN sebanyak 9 sampai 11 digit') }}" 
                             class="w-full px-6 py-4 bg-slate-50 border @error('username') border-rose-500 @else border-slate-200 @enderror rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 transition-all text-slate-700">
                         @error('username') <p class="text-xs text-rose-500 font-bold mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -169,7 +169,7 @@
 
                 <div class="flex justify-end pt-6 border-t border-slate-50">
                     <button type="submit" class="bg-[#0052CC] hover:bg-blue-700 text-white px-12 py-4 rounded-2xl font-black shadow-lg shadow-blue-200 transition-all active:scale-95">
-                        Simpan Data {{ ($role == 'orang_tua' || $role == 'ortu') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
+                        Simpan Data {{ ($role == 'orang_tua' || $role == 'orang_tua') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
                     </button>
                 </div>
             </form>

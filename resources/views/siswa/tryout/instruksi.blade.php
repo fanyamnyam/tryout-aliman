@@ -58,6 +58,11 @@
             <div class="p-8 pt-6">
                 <p class="font-bold text-slate-800 mb-4 flex items-center justify md:justify-start gap-2 text-sm">
                     <i class="ph-bold ph-list-checks text-[#0052CC] text-lg"></i>
+                    Setiap kali siswa membuka tab atau window lain dan melakukan screenshot selama pengerjaan tryout, maka siswa akan diberikan peringatan. Apabila sudah mencapai 3 peringatan, jawaban siswa akan di-submit secara otomatis dan pengerjaan dianggap sudah selesai.
+                </p>
+                
+                <p class="font-bold text-slate-800 mb-4 flex items-center justify md:justify-start gap-2 text-sm">
+                    <i class="ph-bold ph-list-checks text-[#0052CC] text-lg"></i>
                     Dengan menekan tombol Mulai, saya berjanji untuk:
                 </p>
                 
@@ -66,7 +71,8 @@
                         'Jujur dalam mengerjakan soal-soal.',
                         'Menyelesaikan seluruh rangkaian soal Tryout ini dengan sungguh-sungguh.',
                         'Tidak mencontek atau menggunakan bantuan dari orang lain selama masa pengerjaan.',
-                        'Bertanggung jawab atas setiap jawaban yang telah dimasukkan.'
+                        'Bertanggung jawab atas setiap jawaban yang telah dimasukkan.',
+                        'Menyetujui seluruh sanksi yang dikenakan apabila saya berlaku curang.'
                     ]">
                         <label class="flex items-center gap-3 py-2.5 px-4 rounded-xl border cursor-pointer transition-all duration-300 group"
                                :class="promises[index] ? 'border-[#0052CC] bg-blue-50/30' : 'border-slate-100 hover:border-slate-200 bg-white'">

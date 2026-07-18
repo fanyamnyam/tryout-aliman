@@ -29,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 'admin'             => route('admin.dashboard'),
                 'guru'              => route('guru.dashboard'),
                 'siswa'             => route('siswa.dashboard'),
-                'orang_tua', 'ortu' => route('ortu.dashboard'),
+                'orang_tua', 'orang_tua' => route('orang_tua.dashboard'),
                 default             => '/pilih-role',
             };
         }

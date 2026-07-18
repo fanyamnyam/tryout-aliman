@@ -59,7 +59,7 @@ class AuthenticatedSessionController extends Controller
             'admin' => redirect('/admin/dashboard'),
             'guru'  => redirect('/guru/dashboard'),
             'siswa' => redirect('/siswa/dashboard'),
-            'ortu'  => redirect('/ortu/dashboard'),
+            'orang_tua'  => redirect('/orang_tua/dashboard'),
             default => redirect('/'),
         };
     }

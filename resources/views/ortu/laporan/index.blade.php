@@ -67,7 +67,7 @@
 
                     <div class="max-h-[350px] overflow-y-auto">
                         @if($hasOverall)
-                            <a href="{{ route('ortu.dashboard') }}" 
+                            <a href="{{ route('orang_tua.dashboard') }}" 
                                @click="markAsRead('overall')"
                                :class="readNotifs.includes('overall') ? 'bg-white' : 'bg-blue-50/50'"
                                class="block p-4 border-b border-slate-50 hover:bg-blue-50 transition-colors">
@@ -78,7 +78,7 @@
 
                         @forelse($tryoutComments as $tc)
                             @php $tcId = 'to_' . $tc->id; @endphp
-                            <a href="{{ route('ortu.tryout.result', $tc->tryout_id) }}#komentar-guru" 
+                            <a href="{{ route('orang_tua.tryout.result', $tc->tryout_id) }}#komentar-guru" 
                                @click="markAsRead('{{ $tcId }}')"
                                :class="readNotifs.includes('{{ $tcId }}') ? 'bg-white' : 'bg-blue-50/50'"
                                class="block p-4 border-b border-slate-50 hover:bg-blue-50 transition-colors group">
@@ -121,7 +121,7 @@
 
         {{-- FILTER MATA PELAJARAN (Bahasa Indonesia & MTK ONLY) --}}
         <div class="mb-8">
-            <form action="{{ route('ortu.laporan.index') }}" method="GET" id="filterForm" class="flex flex-wrap items-center gap-3">
+            <form action="{{ route('orang_tua.laporan.index') }}" method="GET" id="filterForm" class="flex flex-wrap items-center gap-3">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-widest mr-2">Filter Mapel:</span>
                 @foreach(['Semua', 'Bahasa Indonesia', 'MTK'] as $mapel)
                     <label class="cursor-pointer group">
@@ -152,7 +152,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse($history as $h)
                             @php $notifId = 'to_' . $h->id; @endphp
-                            <tr @click="goToResult('{{ route('ortu.tryout.result', $h->tryout_id) }}{{ $h->teacher_comment ? '#komentar-guru' : '' }}', '{{ $notifId }}')"
+                            <tr @click="goToResult('{{ route('orang_tua.tryout.result', $h->tryout_id) }}{{ $h->teacher_comment ? '#komentar-guru' : '' }}', '{{ $notifId }}')"
                                 :class="!readNotifs.includes('{{ $notifId }}') && {{ $h->teacher_comment ? 'true' : 'false' }} ? 'bg-blue-50/50 hover:bg-blue-50' : 'hover:bg-slate-50/50'"
                                 class="cursor-pointer transition-colors group">
                                 
@@ -183,7 +183,7 @@
                                             <i class="ph-bold ph-eye"></i> <span class="hidden sm:inline">Hasil</span>
                                         </div>
                                         
-                                        <a href="{{ route('ortu.tryout.download-result', $h->tryout_id) }}" 
+                                        <a href="{{ route('orang_tua.tryout.download-result', $h->tryout_id) }}" 
                                            target="_blank"
                                            @click.stop 
                                            class="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl font-bold text-xs hover:bg-emerald-600 hover:text-white border border-emerald-200 transition-all flex items-center gap-2 shadow-sm">

@@ -48,8 +48,8 @@
                 </div>
             </a>
 
-            {{-- CARD WALI MURID (ORTU) --}}
-            <a href="{{ route('login.role', 'ortu') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-100 shadow-sm hover:border-blue-600 hover:shadow-2xl hover:shadow-blue-100 hover:-translate-y-2 transition-all duration-300 text-center flex flex-col items-center">
+            {{-- CARD WALI MURID (orang_tua) --}}
+            <a href="{{ route('login.role', 'orang_tua') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-100 shadow-sm hover:border-blue-600 hover:shadow-2xl hover:shadow-blue-100 hover:-translate-y-2 transition-all duration-300 text-center flex flex-col items-center">
                 <h3 class="text-xl font-bold text-slate-800 mb-6 group-hover:text-blue-600 transition-colors">Orang Tua</h3>
                 <div class="w-32 h-32 transform group-hover:scale-105 transition-transform">
                     <img src="{{ asset('images/orangtua.png') }}" alt="Wali Murid" class="w-full h-full object-contain">

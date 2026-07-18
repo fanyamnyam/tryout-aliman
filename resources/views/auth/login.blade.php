@@ -20,7 +20,7 @@
                 <h2 class="text-3xl font-extrabold mb-6 leading-tight drop-shadow-lg">
                     Role yang dipilih adalah <br> 
                     <span class="text-yellow-300 font-black text-4xl">
-                        {{ ($role == 'orang_tua' || $role == 'ortu') ? 'Orang Tua' : ucfirst($role) }}
+                        {{ ($role == 'orang_tua' || $role == 'orang_tua') ? 'Orang Tua' : ucfirst($role) }}
                     </span>
                 </h2>
 
@@ -33,7 +33,7 @@
                     <span class="text-yellow-300 font-black text">
                     @if($role == 'siswa') NISN 
                     @elseif($role == 'guru') nomor telepon 
-                    @elseif($role == 'orang_tua' || $role == 'ortu') username Orang Tua
+                    @elseif($role == 'orang_tua' || $role == 'orang_tua') username Orang Tua
                     @else username Admin 
                     @endif 
                     </span>
@@ -84,7 +84,7 @@
                             </svg>
                         </span>
                         <input type="text" name="username" value="{{ old('username') }}" required autofocus
-                            placeholder="@if($role == 'siswa')NISN Siswa @elseif($role == 'guru')Nomor Telepon Guru @elseif($role == 'orang_tua' || $role == 'ortu')Username Orang Tua @else Username Admin @endif"
+                            placeholder="@if($role == 'siswa')NISN Siswa @elseif($role == 'guru')Nomor Telepon Guru @elseif($role == 'orang_tua' || $role == 'orang_tua')Username Orang Tua @else Username Admin @endif"
                             class="w-full pl-14 pr-6 py-3.5 border-2 border-gray-100 rounded-2xl focus:ring-0 focus:border-[#0052CC] outline-none transition-all text-gray-700 font-semibold text-base bg-gray-50/50">
                         <x-input-error :messages="$errors->get('username')" class="mt-2" />
                     </div>

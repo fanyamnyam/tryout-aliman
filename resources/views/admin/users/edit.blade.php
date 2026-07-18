@@ -11,7 +11,7 @@
                 </svg>
             </a>
             <h1 class="text-3xl font-black text-[#0052CC] tracking-tight">
-                Edit Data {{ ($role == 'orang_tua' || $role == 'ortu') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
+                Edit Data {{ ($role == 'orang_tua' || $role == 'orang_tua') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
             </h1>
         </div>
 
@@ -24,7 +24,7 @@
                 {{-- ==========================================================
                      1. BLOK KHUSUS ORANG TUA 
                      ========================================================== --}}
-                @if($role == 'orang_tua' || $role == 'ortu')
+                @if($role == 'orang_tua' || $role == 'orang_tua')
                     
                     <div class="space-y-2">
                         <label class="block text-sm font-black text-[#0052CC] uppercase tracking-wider">NISN Anak <span class="text-red-500">*</span></label>
@@ -129,8 +129,8 @@
                 <div class="space-y-2">
                     <label class="block text-sm font-black text-[#0052CC] uppercase tracking-wider">Password Login <span class="text-red-500">*</span></label>
                     <div x-data="{ showPassword: false }" class="relative w-full">
-                        {{-- Menarik data dari password_plain untuk dilihat admin --}}
-                        <input :type="showPassword ? 'text' : 'password'" name="password" value="{{ old('password', $user->password_plain) }}"
+                        {{-- 🔥 Menarik data dari password_asli untuk dilihat admin --}}
+                        <input :type="showPassword ? 'text' : 'password'" name="password" value="{{ old('password', $user->password_asli) }}"
                             placeholder="Buat password login akun ini" 
                             autocomplete="new-password"
                             class="w-full px-6 py-4 bg-slate-50 border @error('password') border-rose-500 @else border-slate-200 @enderror rounded-2xl outline-none pr-16 focus:ring-2 focus:ring-blue-500 transition-all text-slate-700 font-bold">

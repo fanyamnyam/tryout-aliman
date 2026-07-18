@@ -100,12 +100,12 @@ class OrangTuaController extends Controller
     public function result($id)
     {
         $child = auth()->user()->student;
-        $tryout = Tryout::with('questions.options')->findOrFail($id);
+        $tryout = Tryout::with('questions')->findOrFail($id);
         
         // Proteksi waktu yang sama dengan siswa
         $endTime = Carbon::parse($tryout->schedule)->addMinutes($tryout->duration);
         if (now()->lessThan($endTime)) {
-            return redirect()->route('ortu.dashboard')->with('error', 'Pembahasan belum bisa diakses.');
+            return redirect()->route('orang_tua.dashboard')->with('error', 'Pembahasan belum bisa diakses.');
         }
 
         $result = StudentResult::where('user_id', $child->id)->where('tryout_id', $id)->firstOrFail();
@@ -120,7 +120,7 @@ class OrangTuaController extends Controller
     public function downloadResult($id)
     {
         $child = auth()->user()->student;
-        $tryout = Tryout::with('questions.options')->findOrFail($id);
+        $tryout = Tryout::with('questions')->findOrFail($id);
         $result = StudentResult::where('user_id', $child->id)->where('tryout_id', $id)->firstOrFail();
         $answersData = json_decode($result->answers_data, true) ?? [];
 

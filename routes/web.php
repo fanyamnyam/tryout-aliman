@@ -18,7 +18,7 @@ Route::get('/', fn() => view('pilih-role'))->name('landing');
 Route::get('/pilih-role', fn() => view('pilih-role'))->name('pilih-role');
 
 Route::get('/login/{role}', function ($role) {
-    if (!in_array($role, ['admin', 'guru', 'siswa', 'ortu'])) abort(404);
+    if (!in_array($role, ['admin', 'guru', 'siswa', 'orang_tua'])) abort(404);
     if (Auth::check()) {
         Auth::logout();
         session()->invalidate();
@@ -41,7 +41,7 @@ Route::get('/dashboard', function () {
         'admin' => redirect()->route('admin.dashboard'),
         'guru'  => redirect()->route('guru.dashboard'),
         'siswa' => redirect()->route('siswa.dashboard'),
-        'ortu'  => redirect()->route('ortu.dashboard'),
+        'orang_tua'  => redirect()->route('orang_tua.dashboard'),
         default => abort(403),
     };
 })->middleware('auth');
@@ -63,17 +63,17 @@ Route::middleware(['auth'])->group(function () {
 
     /* ================= ADMIN ================= */
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard', [
-                'siswaCount' => \App\Models\User::where('role', 'siswa')->count(),
-                'guruCount'  => \App\Models\User::where('role', 'guru')->count(),
-                'adminCount' => \App\Models\User::where('role', 'admin')->count(),
-                'ortuCount'  => \App\Models\User::where('role', 'ortu')->count(),
-            ]);
-        })->name('dashboard');
-        
-        Route::resource('users', UserController::class);
-    });
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard', [
+            'siswaCount' => \App\Models\User::where('role', 'siswa')->count(),
+            'guruCount'  => \App\Models\User::where('role', 'guru')->count(),
+            'adminCount' => \App\Models\User::where('role', 'admin')->count(),
+            'orang_tuaCount'  => \App\Models\User::whereIn('role', ['orang_tua', 'orang_tua'])->count(),
+        ]);
+    })->name('dashboard');
+
+    Route::resource('users', UserController::class);
+});
 
     /* ================= GURU ================= */
     Route::middleware(['role:guru'])->prefix('guru')->name('guru.')->group(function () {
@@ -128,8 +128,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tryout/{id}/download-result', [SiswaController::class, 'downloadResult'])->name('tryout.download-result');
     });
 
-    /* ================= ORTU ================= */
-    Route::middleware(['role:ortu'])->prefix('ortu')->name('ortu.')->group(function () {
+    /* ================= orang_tua ================= */
+    Route::middleware(['role:orang_tua'])->prefix('orang_tua')->name('orang_tua.')->group(function () {
         Route::get('/dashboard', [OrangTuaController::class, 'index'])->name('dashboard');
 
         Route::get('/laporan', [OrangTuaController::class, 'laporanIndex'])->name('laporan.index');

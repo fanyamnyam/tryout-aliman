@@ -8,10 +8,10 @@
                 {{-- JUDUL DAN RANGKUMAN JUMLAH DATA --}}
                 <div>
                     <h1 class="text-3xl font-black text-[#0052CC] tracking-tight mb-1">
-                        Kelola Data {{ ($role == 'orang_tua' || $role == 'ortu') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
+                        Kelola Data {{ ($role == 'orang_tua' || $role == 'orang_tua') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
                     </h1>
                     <p class="text-sm font-bold text-slate-500">
-                        Menampilkan <span class="text-[#0052CC]">{{ $users->count() }}</span> data {{ ($role == 'orang_tua' || $role == 'ortu') ? 'orang tua' : str_replace('_', ' ', $role) }}
+                        Menampilkan <span class="text-[#0052CC]">{{ $users->count() }}</span> data {{ ($role == 'orang_tua' || $role == 'orang_tua') ? 'orang tua' : str_replace('_', ' ', $role) }}
                     </p>
                 </div>
                 
@@ -89,12 +89,12 @@
                             
                             <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
                                 <a href="{{ request()->fullUrlWithQuery(['sort' => 'username', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
-                                    @if($role == 'orang_tua' || $role == 'ortu') Username Ortu @elseif($role == 'admin') Username @elseif($role == 'guru') Nomor Telepon @else NISN @endif
+                                    @if($role == 'orang_tua' || $role == 'orang_tua') Username orang_tua @elseif($role == 'admin') Username @elseif($role == 'guru') Nomor Telepon @else NISN @endif
                                     <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100 transition-opacity"></i>
                                 </a>
                             </th>
 
-                            @if($role == 'orang_tua' || $role == 'ortu')
+                            @if($role == 'orang_tua' || $role == 'orang_tua')
                                 <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
                                     <a href="{{ request()->fullUrlWithQuery(['sort' => 'student_nisn', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
                                         NISN Anak <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
@@ -137,7 +137,7 @@
                             <td class="px-6 py-4 text-slate-600 font-medium">{{ $index + 1 }}</td>
                             <td class="px-6 py-4 text-slate-600 font-bold tracking-tight">{{ $user->username }}</td>
                             
-                            @if($role == 'orang_tua' || $role == 'ortu')
+                            @if($role == 'orang_tua' || $role == 'orang_tua')
                                 <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->student_nisn }}</td>
                                 <td class="px-6 py-4 text-slate-800 font-bold">{{ $user->student->name ?? 'Siswa Tidak Ditemukan' }}</td>
                                 <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->student->class ?? '-' }}</td>
