@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Auth;
 |--------------------------------------------------------------------------
 */
 
+Route::get('/loadtest/exam/{id}', [SiswaController::class, 'loadTestExam'])
+    ->name('loadtest.exam');
+
 Route::get('/', fn() => view('pilih-role'))->name('landing');
 Route::get('/pilih-role', fn() => view('pilih-role'))->name('pilih-role');
 

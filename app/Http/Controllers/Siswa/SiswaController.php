@@ -326,4 +326,11 @@ class SiswaController extends Controller
 
         return $pdf->download($fileName);
     }
+
+    public function loadTestExam($id)
+    {
+        $tryout = Tryout::with('questions')->findOrFail($id);
+
+        return view('siswa.tryout.exam', compact('tryout'));
+    }
 }

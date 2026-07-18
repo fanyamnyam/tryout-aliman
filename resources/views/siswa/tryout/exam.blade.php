@@ -15,7 +15,7 @@
         
         {{-- 🔥 WATERMARK ANTI-BOCOR 🔥 --}}
         <div class="fixed inset-0 pointer-events-none z-[9999] flex flex-wrap justify-center content-center overflow-hidden opacity-[0.04] select-none" aria-hidden="true">
-            @for($i = 0; $i < 40; $i++)
+            @for($i = 0; $i < 3; $i++)
                 <div class="p-8 transform -rotate-45 text-2xl font-black text-black whitespace-nowrap">
                     {{ auth()->user()->name }} - {{ auth()->user()->username ?? auth()->id() }}
                 </div>

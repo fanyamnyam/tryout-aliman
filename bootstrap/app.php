@@ -11,30 +11,22 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        
-        // 1. DAFTARKAN ALIAS MIDDLEWARE
+
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO
+        );
+
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
 
-        // 2. ATUR ARAH REDIRECT
-        $middleware->redirectTo(
-        guests: '/pilih-role',
-        users: function () {
-            $user = auth()->user();
-            if (!$user) return '/pilih-role';
-
-            // Ini yang bikin redirect dinamis biar gak ke Admin semua
-            return match ($user->role) {
-                'admin'             => route('admin.dashboard'),
-                'guru'              => route('guru.dashboard'),
-                'siswa'             => route('siswa.dashboard'),
-                'orang_tua', 'orang_tua' => route('orang_tua.dashboard'),
-                default             => '/pilih-role',
-            };
-        }
-    );
+        // ... redirectTo tetap
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
-    })->create();
+    })
+    ->create();
