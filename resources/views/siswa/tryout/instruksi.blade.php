@@ -99,7 +99,7 @@
                         <button type="submit" 
                                 :disabled="!allChecked"
                                 class="w-full py-4 rounded-2xl font-black text-sm uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-2"
-                                :class="allChecked ? 'bg-[#0052CC] text-white shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95' : 'bg-slate-100 text-slate-400 cursor-not-allowed opacity-70'">
+                                :class="allChecked ? 'bg-[#0052CC] text-white shadow-lg shadow-blue-200 hover:bg-blue-700' : 'bg-slate-100 text-slate-400 cursor-not-allowed opacity-70'">
                             Mulai Kerjakan
                         </button>
                     </form>

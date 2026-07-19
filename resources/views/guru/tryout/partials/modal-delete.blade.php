@@ -23,11 +23,11 @@
                 @method('DELETE')
                 <div class="flex flex-col sm:flex-row gap-3">
                     <button type="button" onclick="closeDeleteModal()" 
-                            class="flex-1 py-4 bg-slate-100 text-slate-700 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-all active:scale-95">
+                            class="flex-1 py-4 bg-slate-100 text-slate-700 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-colors">
                         Batal
                     </button>
                     <button type="submit" 
-                            class="flex-1 py-4 bg-red-600 text-white rounded-2xl font-bold text-sm hover:bg-red-700 transition-all shadow-lg shadow-red-200 active:scale-95">
+                            class="flex-1 py-4 bg-red-600 text-white rounded-2xl font-bold text-sm hover:bg-red-700 transition-colors shadow-lg shadow-red-200">
                         Ya, Hapus
                     </button>
                 </div>

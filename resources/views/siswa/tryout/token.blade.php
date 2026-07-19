@@ -41,7 +41,7 @@
                 </div>
 
                 <button type="submit"
-                        class="w-full py-4 bg-[#0052CC] text-white rounded-2xl font-black text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all active:scale-95 tracking-widest uppercase">
+                        class="w-full py-4 bg-[#0052CC] text-white rounded-2xl font-black text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition-colors tracking-widest uppercase">
                     Verifikasi Akses
                 </button>
 

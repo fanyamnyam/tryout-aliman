@@ -101,14 +101,25 @@
 
             {{-- 🔥 TAMBAHAN: Tombol Hentikan Tryout (Hanya muncul saat berjalan) --}}
             @if($isRunning)
-                <button onclick="openStopModal(event, '{{ $tryout->id }}', '{{ $tryout->title }}')" 
+                <button type="button" onclick="openStopModal(event, '{{ $tryout->id }}', '{{ $tryout->title }}')" 
                         class="w-9 h-9 flex items-center justify-center rounded-xl bg-amber-50 text-amber-500 hover:bg-amber-500 hover:text-white transition-all border border-amber-100" title="Hentikan Tryout">
                     <i class="ph-bold ph-stop"></i>
                 </button>
             @endif
 
+            {{-- Tombol Duplikat (Hanya muncul jika belum selesai / bukan histori) --}}
+            @if(!$isFinished)
+                <form action="{{ route('guru.tryout.duplicate', $tryout->id) }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" 
+                            class="w-9 h-9 flex items-center justify-center rounded-xl bg-purple-50 text-purple-600 hover:bg-purple-500 hover:text-white transition-all border border-purple-100" title="Duplikat Tryout">
+                        <i class="ph-bold ph-copy"></i>
+                    </button>
+                </form>
+            @endif
+
             {{-- Tombol Hapus: Selalu muncul --}}
-            <button onclick="openDeleteModal(event, '{{ $tryout->id }}', '{{ $tryout->title }}')" 
+            <button type="button" onclick="openDeleteModal(event, '{{ $tryout->id }}', '{{ $tryout->title }}')" 
                     class="w-9 h-9 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all border border-red-100" title="Hapus Tryout">
                 <i class="ph-bold ph-trash"></i>
             </button>

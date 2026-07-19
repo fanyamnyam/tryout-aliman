@@ -33,33 +33,33 @@
         <div class="max-w-6xl w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             
             {{-- CARD GURU --}}
-            <a href="{{ route('login.role', 'guru') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-50 shadow-sm hover:border-blue-600 hover:shadow-2xl hover:shadow-blue-100 hover:-translate-y-2 transition-all duration-300 text-center flex flex-col items-center">
+            <a href="{{ route('login.role', 'guru') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-50 shadow-sm hover:border-blue-600 hover:shadow-xl transition-all duration-150 text-center flex flex-col items-center">
                 <h3 class="text-xl font-bold text-slate-800 mb-6 group-hover:text-blue-600 transition-colors">Guru</h3>
-                <div class="w-32 h-32 transform group-hover:scale-105 transition-transform">
+                <div class="w-32 h-32">
                     <img src="{{ asset('images/guru.png') }}" alt="Guru" class="w-full h-full object-contain">
                 </div>
             </a>
 
             {{-- CARD SISWA --}}
-            <a href="{{ route('login.role', 'siswa') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-50 shadow-sm hover:border-blue-600 hover:shadow-2xl hover:shadow-blue-100 hover:-translate-y-2 transition-all duration-300 text-center flex flex-col items-center">
+            <a href="{{ route('login.role', 'siswa') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-50 shadow-sm hover:border-blue-600 hover:shadow-xl transition-all duration-150 text-center flex flex-col items-center">
                 <h3 class="text-xl font-bold text-slate-800 mb-6 group-hover:text-blue-600 transition-colors">Siswa</h3>
-                <div class="w-32 h-32 transform group-hover:scale-105 transition-transform">
+                <div class="w-32 h-32">
                     <img src="{{ asset('images/siswa.png') }}" alt="Siswa" class="w-full h-full object-contain">
                 </div>
             </a>
 
             {{-- CARD WALI MURID (orang_tua) --}}
-            <a href="{{ route('login.role', 'orang_tua') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-100 shadow-sm hover:border-blue-600 hover:shadow-2xl hover:shadow-blue-100 hover:-translate-y-2 transition-all duration-300 text-center flex flex-col items-center">
+            <a href="{{ route('login.role', 'orang_tua') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-100 shadow-sm hover:border-blue-600 hover:shadow-xl transition-all duration-150 text-center flex flex-col items-center">
                 <h3 class="text-xl font-bold text-slate-800 mb-6 group-hover:text-blue-600 transition-colors">Orang Tua</h3>
-                <div class="w-32 h-32 transform group-hover:scale-105 transition-transform">
+                <div class="w-32 h-32">
                     <img src="{{ asset('images/orangtua.png') }}" alt="Wali Murid" class="w-full h-full object-contain">
                 </div>
             </a>
 
             {{-- CARD ADMIN --}}
-            <a href="{{ route('login.role', 'admin') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-100 shadow-sm hover:border-blue-600 hover:shadow-2xl hover:shadow-blue-100 hover:-translate-y-2 transition-all duration-300 text-center flex flex-col items-center">
+            <a href="{{ route('login.role', 'admin') }}" class="group bg-white p-8 rounded-[32px] border-2 border-gray-100 shadow-sm hover:border-blue-600 hover:shadow-xl transition-all duration-150 text-center flex flex-col items-center">
                 <h3 class="text-xl font-bold text-slate-800 mb-6 group-hover:text-blue-600 transition-colors">Admin</h3>
-                <div class="w-32 h-32 transform group-hover:scale-105 transition-transform">
+                <div class="w-32 h-32">
                     <img src="{{ asset('images/admin.png') }}" alt="Admin" class="w-full h-full object-contain">
                 </div>
             </a>

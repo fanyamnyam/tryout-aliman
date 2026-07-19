@@ -20,28 +20,28 @@ class SiswaController extends Controller
     {
         $userId = auth()->id();
         
-        // 1. HITUNG TRYOUT DIKERJAKAN
-        $finishedCount = StudentResult::where('user_id', $userId)->count();
+        // 1. STATISTIK GABUNGAN (COUNT, MAX, AVG DALAM 1 QUERY SQL)
+        $stats = StudentResult::where('user_id', $userId)
+            ->selectRaw('COUNT(*) as finished_count, MAX(score) as max_score, AVG(score) as avg_score')
+            ->first();
 
-        // 2. SKOR TERTINGGI
-        $maxScore = StudentResult::where('user_id', $userId)->max('score') ?? 0;
+        $finishedCount = $stats->finished_count ?? 0;
+        $maxScore = $stats->max_score ?? 0;
+        $rawAvgScore = $stats->avg_score;
+        $avgScore = number_format($rawAvgScore ?? 0, 1);
 
-        // 3. RATA-RATA NILAI
-        $avgScore = StudentResult::where('user_id', $userId)->avg('score') ?? 0;
-        $avgScore = number_format($avgScore, 1);
+        // 2. PERINGKAT OPTIMAL (Hitung siswa dengan rerata lebih tinggi tanpa load seluruh data)
+        if ($finishedCount > 0 && $rawAvgScore !== null) {
+            $higherStudentsCount = StudentResult::select('user_id')
+                ->groupBy('user_id')
+                ->havingRaw('AVG(score) > ?', [$rawAvgScore])
+                ->get()
+                ->count();
+            $rank = $higherStudentsCount + 1;
+        } else {
+            $rank = '-';
+        }
 
-        // 4. LOGIKA PERINGKAT (Berdasarkan Rata-rata Nilai)
-        $rankings = StudentResult::select('user_id')
-            ->selectRaw('AVG(score) as average_score')
-            ->groupBy('user_id')
-            ->orderByDesc('average_score')
-            ->get();
-
-        $rankIndex = $rankings->search(function ($item) use ($userId) {
-            return $item->user_id == $userId;
-        });
-
-        $rank = ($rankIndex !== false) ? $rankIndex + 1 : '-';
         $totalStudents = User::where('role', 'siswa')->count();
 
         return view('siswa.dashboard', compact(
@@ -62,20 +62,25 @@ class SiswaController extends Controller
         $thirtyMinsFromNow = $now->copy()->addMinutes(30);
         $userId = auth()->id();
 
-        $allPublished = Tryout::where('status', 'published')->get();
         $completedTryoutIds = StudentResult::where('user_id', $userId)->pluck('tryout_id')->toArray();
 
-        // 1. TAB TERSEDIA
-        $tryoutTersedia = $allPublished->filter(function ($t) use ($now, $thirtyMinsFromNow, $completedTryoutIds) {
-            $start = Carbon::parse($t->schedule);
-            $end = $start->copy()->addMinutes($t->duration);
-            return ($now->between($start, $end) || $start->between($now, $thirtyMinsFromNow)) && !in_array($t->id, $completedTryoutIds);
-        });
+        // 1. TAB TERSEDIA (Filtered directly in SQL)
+        $tryoutTersedia = Tryout::where('status', 'published')
+            ->whereNotIn('id', $completedTryoutIds)
+            ->where(function($q) use ($now, $thirtyMinsFromNow) {
+                $q->where(function($sub) use ($now) {
+                    $sub->where('schedule', '<=', $now)
+                        ->whereRaw("DATE_ADD(schedule, INTERVAL duration MINUTE) >= ?", [$now]);
+                })->orWhereBetween('schedule', [$now, $thirtyMinsFromNow]);
+            })
+            ->latest('schedule')
+            ->get();
 
-        // 2. TAB MENDATANG
-        $tryoutMendatang = $allPublished->filter(function ($t) use ($now) {
-            return Carbon::parse($t->schedule)->greaterThan($now);
-        });
+        // 2. TAB MENDATANG (Filtered directly in SQL)
+        $tryoutMendatang = Tryout::where('status', 'published')
+            ->where('schedule', '>', $thirtyMinsFromNow)
+            ->orderBy('schedule', 'asc')
+            ->get();
 
         // 3. TAB HISTORI
         $tryoutHistori = StudentResult::where('user_id', $userId)

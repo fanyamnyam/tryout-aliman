@@ -80,8 +80,8 @@
         </div>
 
         {{-- TABEL HASIL SISWA --}}
-        <div class="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden">
-            <div class="p-0 overflow-x-auto">
+        <div class="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden mb-36">
+            <div class="overflow-x-auto w-full">
                 <table class="w-full text-left border-collapse min-w-[800px]">
                     <thead>
                         <tr class="bg-slate-50/50 border-b border-slate-100">
@@ -90,6 +90,7 @@
                             <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Waktu Submit</th>
                             <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Benar / Total</th>
                             <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Skor Akhir</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -129,10 +130,20 @@
                                         {{ $res->score }}
                                     </span>
                                 </td>
+                                <td class="px-8 py-4 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="{{ route('guru.monitoring.result', $res->id) }}" target="_blank" title="Lihat Hasil & Pembahasan" class="p-2 bg-blue-50 text-[#0052CC] hover:bg-[#0052CC] hover:text-white rounded-xl font-bold text-xs border border-blue-100 transition-all flex items-center gap-1.5 px-3">
+                                            <i class="ph-bold ph-eye text-sm"></i> Lihat
+                                        </a>
+                                        <a href="{{ route('guru.monitoring.download-result', $res->id) }}" target="_blank" title="Unduh Laporan PDF" class="p-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-xl font-bold text-xs border border-emerald-100 transition-all flex items-center gap-1.5 px-3">
+                                            <i class="ph-bold ph-download-simple text-sm"></i> Unduh
+                                        </a>
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-8 py-20 text-center">
+                                <td colspan="6" class="px-8 py-20 text-center">
                                     <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-50 text-slate-300 mb-4 border-2 border-dashed border-slate-200">
                                         <i class="ph-fill ph-users-three text-4xl"></i>
                                     </div>

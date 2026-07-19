@@ -8,6 +8,7 @@ use App\Models\Question;
 use App\Models\StudentResult;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -18,29 +19,33 @@ class TryoutController extends Controller
      */
     public function dashboard(\Illuminate\Http\Request $request)
     {
-        // 1. STATISTIK KARTU DASAR
-        $uploaded = Tryout::where('status', 'published')->count();
-        $draft = Tryout::where('status', 'draft')->count();
+        // 1. STATISTIK KARTU DASAR GABUNGAN (1 QUERY)
+        $tryoutCounts = Tryout::selectRaw("
+            SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) as uploaded,
+            SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft
+        ")->first();
+
+        $uploaded = $tryoutCounts->uploaded ?? 0;
+        $draft = $tryoutCounts->draft ?? 0;
         
         $now = Carbon::now();
-        // Hitung Tryout Berjalan
-        $ongoing = Tryout::where('status', 'published')->get()->filter(function ($t) use ($now) {
-            $start = Carbon::parse($t->schedule);
-            $end = $start->copy()->addMinutes($t->duration);
-            return $now->between($start, $end);
-        })->count();
+        // Hitung Tryout Berjalan langsung via SQL
+        $ongoing = Tryout::where('status', 'published')
+            ->where('schedule', '<=', $now)
+            ->whereRaw("DATE_ADD(schedule, INTERVAL duration MINUTE) >= ?", [$now])
+            ->count();
 
 
         // 2. AMBIL FILTER (Berdasarkan dropdown form di dashboard)
         $classFilter = $request->input('class', 'Semua');
         $subjectFilter = $request->input('subject', 'Semua');
 
-        // Ambil daftar kelas dari tabel users (khusus siswa) untuk dropdown
+        // Ambil daftar kelas dari tabel users (khusus siswa) untuk dropdown (Direct SQL sort)
         $classes = \App\Models\User::where('role', 'siswa')
                     ->whereNotNull('class')
                     ->distinct()
-                    ->pluck('class')
-                    ->sort();
+                    ->orderBy('class')
+                    ->pluck('class');
 
 
         // 3. QUERY DATA HASIL UJIAN SISWA
@@ -98,15 +103,16 @@ class TryoutController extends Controller
     public function index()
     {
         $now = Carbon::now();
-        $publishedTryouts = Tryout::where('status', 'published')->get();
 
-        $tryoutsBerjalan = $publishedTryouts->filter(function ($t) use ($now) {
-            $start = Carbon::parse($t->schedule);
-            $end = $start->copy()->addMinutes($t->duration);
-            return $now->between($start, $end);
-        });
+        // 1. Tryout Berjalan (Direct SQL)
+        $tryoutsBerjalan = Tryout::with('creator')->where('status', 'published')
+            ->where('schedule', '<=', $now)
+            ->whereRaw("DATE_ADD(schedule, INTERVAL duration MINUTE) >= ?", [$now])
+            ->latest('schedule')
+            ->get();
 
-        $tryoutsManagement = Tryout::where('status', 'draft')
+        // 2. Draft & Mendatang
+        $tryoutsManagement = Tryout::with('creator')->where('status', 'draft')
             ->orWhere(function($q) use ($now) {
                 $q->where('status', 'published')
                   ->where('schedule', '>', $now);
@@ -114,12 +120,11 @@ class TryoutController extends Controller
             ->latest()
             ->get();
 
-        // 🔥 FIX: Tambahkan sortByDesc('schedule') agar urut dari yang paling baru selesai
-        $tryoutsHistori = $publishedTryouts->filter(function ($t) use ($now) {
-            $start = Carbon::parse($t->schedule);
-            $end = $start->copy()->addMinutes($t->duration);
-            return $now->greaterThan($end);
-        })->sortByDesc('schedule')->values(); 
+        // 3. Histori (Direct SQL)
+        $tryoutsHistori = Tryout::with('creator')->where('status', 'published')
+            ->whereRaw("DATE_ADD(schedule, INTERVAL duration MINUTE) < ?", [$now])
+            ->orderByDesc('schedule')
+            ->get();
 
         return view('guru.tryout.index', compact('tryoutsBerjalan', 'tryoutsManagement', 'tryoutsHistori'));
     }
@@ -160,6 +165,7 @@ class TryoutController extends Controller
             'schedule' => $request->date . ' ' . $request->time,
             'duration' => $request->duration,
             'subject' => $request->subject,
+            'anti_cheat' => $request->has('anti_cheat') ? (bool)$request->anti_cheat : true,
             'created_by' => auth()->id(),
             'status' => 'draft'
         ]);
@@ -223,6 +229,7 @@ class TryoutController extends Controller
             'duration' => $request->duration,
             'subject' => $request->subject,
             'token' => $request->token,
+            'anti_cheat' => $request->has('anti_cheat') ? (bool)$request->anti_cheat : false,
         ]);
 
         if ($request->ajax()) {
@@ -547,5 +554,89 @@ class TryoutController extends Controller
         $result->update(['teacher_comment' => $request->comment]);
 
         return back()->with('success', 'Komentar untuk tryout ini berhasil disimpan!');
+    }
+
+    /**
+     * LIHAT PEMBAHASAN & JAWABAN SISWA (Guru POV)
+     */
+    public function studentResult($id)
+    {
+        $result = StudentResult::with(['user', 'tryout.questions'])->findOrFail($id);
+        $tryout = $result->tryout;
+        $answersData = json_decode($result->answers_data, true) ?? [];
+
+        return view('siswa.tryout.result', compact('tryout', 'result', 'answersData'));
+    }
+
+    /**
+     * UNDUH PDF HASIL & PEMBAHASAN SISWA (Guru POV)
+     */
+    public function downloadStudentResult($id)
+    {
+        $result = StudentResult::with(['user', 'tryout.questions'])->findOrFail($id);
+        $tryout = $result->tryout;
+        $student = $result->user;
+        $answersData = json_decode($result->answers_data, true) ?? [];
+
+        $data = [
+            'tryout'      => $tryout,
+            'result'      => $result,
+            'answersData' => $answersData,
+            'user'        => $student,
+            'date'        => Carbon::parse($result->updated_at)->translatedFormat('d F Y, H:i'),
+        ];
+
+        $pdf = Pdf::loadView('siswa.tryout.pdf-result', $data);
+        $fileName = 'Hasil_' . str_replace(' ', '_', $student->name ?? 'Siswa') . '_' . str_replace(' ', '_', $tryout->title) . '.pdf';
+
+        return $pdf->download($fileName);
+    }
+
+    /**
+     * DUPLICATE: Duplikat Tryout Beserta Seluruh Soalnya
+     */
+    public function duplicate($id)
+    {
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+                $original = Tryout::with('questions')->findOrFail($id);
+
+                $last = Tryout::latest()->first();
+                $number = $last ? ((int) substr($last->code, 2)) + 1 : 1;
+                $newCode = 'TO' . str_pad($number, 3, '0', STR_PAD_LEFT);
+
+                // Buat copy Tryout sebagai Draft
+                $newTryout = Tryout::create([
+                    'title'      => $original->title . ' (Salinan)',
+                    'code'       => $newCode,
+                    'token'      => $original->token ?? strtoupper(Str::random(5)),
+                    'schedule'   => $original->schedule,
+                    'duration'   => $original->duration,
+                    'subject'    => $original->subject,
+                    'anti_cheat' => $original->anti_cheat ?? true,
+                    'created_by' => auth()->id(),
+                    'status'     => 'draft',
+                ]);
+
+                // Duplikat semua soal dari tryout asli
+                foreach ($original->questions as $q) {
+                    Question::create([
+                        'tryout_id'         => $newTryout->id,
+                        'question'          => $q->question,
+                        'explanation'       => $q->explanation,
+                        'order'             => $q->order,
+                        'question_image'    => $q->question_image,
+                        'explanation_image' => $q->explanation_image,
+                        'type'              => $q->type,
+                        'options'           => $q->options,
+                        'correct_answer'    => $q->correct_answer,
+                    ]);
+                }
+            });
+
+            return redirect()->route('guru.tryout.index')->with('success', 'Tryout berhasil diduplikasi ke dalam Draft!');
+        } catch (\Exception $e) {
+            return redirect()->route('guru.tryout.index')->withErrors(['error' => 'Gagal menduplikasi Tryout: ' . $e->getMessage()]);
+        }
     }
 }

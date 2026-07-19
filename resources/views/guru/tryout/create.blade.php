@@ -1,7 +1,6 @@
 <x-app-layout>
 
-{{-- 🔥 WRAPPER SCROLL: Konten mandiri, sidebar tetap diam --}}
-<div class="h-[calc(100vh-80px)] overflow-y-auto relative bg-slate-50/50">
+<div class="relative bg-slate-50/50">
 
     {{-- Pakai mx-auto biar ke tengah, tapi ukurannya di-pres jadi max-w-3xl --}}
     <div class="max-w-3xl mx-auto py-10 px-6">
@@ -123,24 +122,47 @@
                     <p class="error-msg text-red-500 text-[10px] mt-1 hidden italic font-medium"></p>
                 </div>
 
+                {{-- TOGGLE FITUR ANTI-CONTEK --}}
+                <div class="md:col-span-2 bg-slate-50/80 p-5 rounded-2xl border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="flex gap-3.5 items-start">
+                        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0 mt-0.5 border border-purple-200">
+                            <i class="ph-bold ph-shield-check text-xl"></i>
+                        </div>
+                        <div>
+                            <label for="anti_cheat" class="text-xs font-black text-slate-800 uppercase tracking-wider block cursor-pointer">
+                                Fitur Anti-Contek (Deteksi Pindah Tab/Window)
+                            </label>
+                            <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5">
+                                Jika dinonaktifkan, siswa bebas keluar-masuk window/tab browser tanpa peringatan atau submit otomatis.
+                            </p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" name="anti_cheat" id="anti_cheat" value="1" 
+                               {{ old('anti_cheat', true) ? 'checked' : '' }} 
+                               class="sr-only peer">
+                        <div class="w-12 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                    </label>
+                </div>
+
             </div>
 
             {{-- BUTTONS --}}
-            <div class="flex justify-between items-center pt-8 border-t border-slate-50 mt-6">
-                <div class="flex gap-3">
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-4 pt-8 border-t border-slate-50 mt-6">
+                <div class="flex gap-3 w-full sm:w-auto">
                     <a href="{{ route('guru.tryout.index') }}"
-                       class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold hover:bg-slate-50 transition-colors">
+                       class="flex-1 sm:flex-none text-center px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold hover:bg-slate-50 transition-colors">
                         Batal
                     </a>
 
                     <button type="submit" name="action" value="save"
-                            class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-100 transition-colors">
+                            class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-100 transition-colors">
                         Simpan
                     </button>
                 </div>
 
                 <button type="submit" name="action" value="next"
-                        class="px-6 py-2.5 rounded-xl bg-[#0052CC] text-white text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-95 flex items-center gap-2">
+                        class="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-[#0052CC] text-white text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition-colors flex items-center gap-2">
                     Simpan & Lanjut ke Soal
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />

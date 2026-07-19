@@ -168,7 +168,7 @@
                 @endif
 
                 <div class="flex justify-end pt-6 border-t border-slate-50">
-                    <button type="submit" class="bg-[#0052CC] hover:bg-blue-700 text-white px-12 py-4 rounded-2xl font-black shadow-lg shadow-blue-200 transition-all active:scale-95">
+                    <button type="submit" class="bg-[#0052CC] hover:bg-blue-700 text-white px-12 py-4 rounded-2xl font-black shadow-lg shadow-blue-200 transition-colors">
                         Simpan Data {{ ($role == 'orang_tua' || $role == 'orang_tua') ? 'Orang Tua' : ucfirst(str_replace('_', ' ', $role)) }}
                     </button>
                 </div>

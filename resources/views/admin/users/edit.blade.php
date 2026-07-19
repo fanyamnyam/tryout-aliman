@@ -149,7 +149,7 @@
                     <a href="{{ route('admin.users.index', ['role' => $role]) }}" class="px-8 py-4 rounded-2xl font-bold text-slate-400 hover:text-slate-600 transition-all">
                         Batalkan
                     </a>
-                    <button type="submit" class="bg-[#0052CC] hover:bg-blue-700 text-white px-12 py-4 rounded-2xl font-black shadow-lg shadow-blue-200 transition-all active:scale-95">
+                    <button type="submit" class="bg-[#0052CC] hover:bg-blue-700 text-white px-12 py-4 rounded-2xl font-black shadow-lg shadow-blue-200 transition-colors">
                         Simpan Perubahan
                     </button>
                 </div>

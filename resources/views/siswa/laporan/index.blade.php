@@ -51,7 +51,7 @@
                 </button>
                 
                 {{-- CARD POPUP --}}
-                <div x-show="openInbox" @click.away="openInbox = false" x-transition class="absolute right-0 mt-3 w-80 bg-white border border-slate-100 rounded-[24px] shadow-2xl z-[100] overflow-hidden" x-cloak>
+                <div x-show="openInbox" @click.outside="openInbox = false" x-transition class="absolute right-0 mt-3 w-80 bg-white border border-slate-100 rounded-[24px] shadow-2xl z-[100] overflow-hidden" x-cloak>
                     <div class="p-5 border-b border-slate-50 bg-slate-50/50">
                         <h3 class="text-sm font-black text-slate-800 flex items-center gap-2">
                             <i class="ph-fill ph-chat-centered-dots text-[#0052CC]"></i> Notifikasi
@@ -107,9 +107,9 @@
         </div>
 
         {{-- RIWAYAT & UNDUH --}}
-        <div class="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden mb-24">
             <div class="p-8 border-b border-slate-100"><h2 class="text-lg font-black text-slate-800">Riwayat & Unduh Pembahasan</h2></div>
-            <div class="p-0 overflow-x-auto">
+            <div class="overflow-x-auto w-full">
                 <table class="w-full text-left border-collapse min-w-[600px]">
                     <thead>
                         <tr class="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">
@@ -165,8 +165,8 @@
     </div>
 
     {{-- CUSTOM MODAL LOCK --}}
-    <div x-show="showLockModal" x-cloak class="fixed inset-0 z-[200] flex items-center justify-center p-6" x-transition>
-        <div @click.away="showLockModal = false" class="bg-white rounded-[24px] p-8 max-w-sm w-full shadow-2xl text-center border border-slate-100">
+    <div x-show="showLockModal" @click="showLockModal = false" x-cloak class="fixed inset-0 z-[200] flex items-center justify-center p-6" x-transition>
+        <div @click.stop class="bg-white rounded-[24px] p-8 max-w-sm w-full shadow-2xl text-center border border-slate-100">
             <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i class="ph-fill ph-lock text-3xl"></i>
             </div>

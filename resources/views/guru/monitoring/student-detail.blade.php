@@ -96,10 +96,16 @@
                                     {{ $res->score }}
                                 </span>
                             </div>
-                            <a href="{{ route('siswa.tryout.result', $res->tryout_id) }}" target="_blank" 
-                               class="bg-blue-50 text-[#0052CC] border border-blue-100 px-4 py-2 rounded-xl font-bold text-xs hover:bg-[#0052CC] hover:text-white transition-all flex items-center gap-2">
-                                <i class="ph-bold ph-eye"></i> Hasil Siswa
-                            </a>
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('guru.monitoring.result', $res->id) }}" target="_blank" 
+                                   class="bg-blue-50 text-[#0052CC] border border-blue-100 px-4 py-2 rounded-xl font-bold text-xs hover:bg-[#0052CC] hover:text-white transition-all flex items-center gap-2">
+                                    <i class="ph-bold ph-eye"></i> Hasil Siswa
+                                </a>
+                                <a href="{{ route('guru.monitoring.download-result', $res->id) }}" target="_blank" 
+                                   class="bg-emerald-50 text-emerald-600 border border-emerald-100 px-4 py-2 rounded-xl font-bold text-xs hover:bg-emerald-600 hover:text-white transition-all flex items-center gap-2">
+                                    <i class="ph-bold ph-download-simple"></i> Unduh
+                                </a>
+                            </div>
                         </div>
                     </div>
 

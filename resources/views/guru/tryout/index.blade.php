@@ -5,7 +5,7 @@
                 Kelola Tryout
             </h2>
             <a href="{{ route('guru.tryout.create') }}" 
-               class="bg-[#0052CC] text-white px-6 py-3 rounded-2xl font-bold text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-2">
+               class="bg-[#0052CC] text-white px-6 py-3 rounded-2xl font-bold text-sm shadow-lg shadow-blue-200 hover:bg-blue-700 transition-colors flex items-center gap-2">
                 <i class="ph-bold ph-plus"></i>
                 Buat Tryout Baru
             </a>
@@ -16,19 +16,19 @@
         
         {{-- TAB NAVIGATION --}}
         <div class="flex items-center gap-8 border-b border-slate-200 overflow-x-auto no-scrollbar">
-            <button @click="activeTab = 'berjalan'" 
+            <button type="button" @click="activeTab = 'berjalan'" 
                     :class="activeTab === 'berjalan' ? 'text-[#0052CC] border-[#0052CC]' : 'text-slate-400 border-transparent'"
                     class="pb-4 px-2 font-bold text-sm border-b-2 transition-all whitespace-nowrap flex items-center gap-2">
                 Tryout Berjalan
                 <span class="bg-blue-100 text-[#0052CC] text-[10px] py-0.5 px-2 rounded-full">{{ $tryoutsBerjalan->count() }}</span>
             </button>
-            <button @click="activeTab = 'draft'" 
+            <button type="button" @click="activeTab = 'draft'" 
                     :class="activeTab === 'draft' ? 'text-[#0052CC] border-[#0052CC]' : 'text-slate-400 border-transparent'"
                     class="pb-4 px-2 font-bold text-sm border-b-2 transition-all whitespace-nowrap flex items-center gap-2">
                 Kelola Draft Tryout
                 <span class="bg-slate-100 text-slate-500 text-[10px] py-0.5 px-2 rounded-full">{{ $tryoutsManagement->count() }}</span>
             </button>
-            <button @click="activeTab = 'histori'" 
+            <button type="button" @click="activeTab = 'histori'" 
                     :class="activeTab === 'histori' ? 'text-[#0052CC] border-[#0052CC]' : 'text-slate-400 border-transparent'"
                     class="pb-4 px-2 font-bold text-sm border-b-2 transition-all whitespace-nowrap flex items-center gap-2">
                 Histori Tryout
@@ -37,7 +37,7 @@
         </div>
 
         {{-- TAB CONTENT: TRYOUT BERJALAN --}}
-        <div x-show="activeTab === 'berjalan'" x-transition>
+        <div x-show="activeTab === 'berjalan'" x-transition.opacity.duration.150ms>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @forelse($tryoutsBerjalan as $t)
                     {{-- Melempar status 'running' ke card --}}
@@ -52,7 +52,7 @@
         </div>
 
         {{-- TAB CONTENT: KELOLA & DRAFT --}}
-        <div x-show="activeTab === 'draft'" x-transition>
+        <div x-show="activeTab === 'draft'" x-transition.opacity.duration.150ms>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @forelse($tryoutsManagement as $t)
                     {{-- Melempar status 'management' ke card --}}
@@ -67,7 +67,7 @@
         </div>
 
         {{-- TAB CONTENT: HISTORI --}}
-        <div x-show="activeTab === 'histori'" x-transition>
+        <div x-show="activeTab === 'histori'" x-transition.opacity.duration.150ms>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @forelse($tryoutsHistori as $t)
                     {{-- Melempar status 'past' ke card --}}
@@ -107,7 +107,7 @@
 
             <div class="flex gap-4">
                 <button onclick="closeStopModal()" type="button"
-                        class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-all active:scale-95">
+                        class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold text-sm hover:bg-slate-200 transition-colors">
                     Batal
                 </button>
                 
@@ -115,7 +115,7 @@
                 <form id="stopForm" method="POST" class="flex-1">
                     @csrf
                     <button type="submit" 
-                            class="w-full py-4 bg-amber-500 text-white rounded-2xl font-black text-sm shadow-lg shadow-amber-200 hover:bg-amber-600 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            class="w-full py-4 bg-amber-500 text-white rounded-2xl font-black text-sm shadow-lg shadow-amber-200 hover:bg-amber-600 transition-colors flex items-center justify-center gap-2">
                         <i class="ph-bold ph-stop"></i> Ya, Hentikan
                     </button>
                 </form>
@@ -124,7 +124,7 @@
     </div>
 
     {{-- ==========================================
-         JAVASCRIPT UNTUK MODAL HENTIKAN
+         JAVASCRIPT UNTUK MODAL HENTIKAN & DUPLIKAT
          ========================================== --}}
     <script>
         function openStopModal(event, id, title) {

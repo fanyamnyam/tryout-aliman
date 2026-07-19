@@ -2,21 +2,39 @@
 <div class="h-[calc(100vh-80px)] overflow-y-auto bg-slate-50/50 pb-24">
     <div class="max-w-4xl mx-auto py-10 px-6">
 
+        @php
+            $backUrl = route('siswa.laporan.index');
+            $downloadUrl = route('siswa.tryout.download-result', $tryout->id);
+            if (auth()->check()) {
+                if (auth()->user()->role === 'guru') {
+                    $backUrl = route('guru.monitoring.student-detail', $result->user_id);
+                    $downloadUrl = route('guru.monitoring.download-result', $result->id);
+                } elseif (auth()->user()->role === 'orang_tua') {
+                    $backUrl = route('orang_tua.laporan.index');
+                    $downloadUrl = route('orang_tua.tryout.download-result', $tryout->id);
+                }
+            }
+        @endphp
+
         {{-- HEADER --}}
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
             <div class="flex items-start gap-4">
                 {{-- Tombol Back Dinamis --}}
-                <a href="{{ auth()->user()->role === 'orang_tua' ? route('orang_tua.laporan.index') : route('siswa.laporan.index') }}" 
+                <a href="{{ $backUrl }}" 
                 class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
                     <i class="ph-bold ph-arrow-left"></i>
                 </a>
                 <div>
                     <h1 class="text-2xl font-black text-[#0052CC]">Hasil & Pembahasan</h1>
                     <p class="text-xs font-semibold text-slate-400 mt-1 uppercase tracking-widest">
-                        {{ $tryout->subject }} • {{ $tryout->title }}
+                        {{ $tryout->subject }} • {{ $tryout->title }} {{ auth()->user()->role === 'guru' ? '(' . ($result->user->name ?? 'Siswa') . ')' : '' }}
                     </p>
                 </div>
             </div>
+            <a href="{{ $downloadUrl }}" target="_blank" 
+               class="bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-600 hover:text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2 shadow-sm shrink-0">
+                <i class="ph-bold ph-download-simple text-base"></i> Unduh Hasil PDF
+            </a>
         </div>
 
         {{-- SCORE CARD --}}
@@ -31,7 +49,7 @@
                 </div>
                 
                 <div>
-                    <h2 class="text-xl font-black text-slate-800 mb-1">Skor Akhir Kamu</h2>
+                    <h2 class="text-xl font-black text-slate-800 mb-1">{{ auth()->user()->role === 'guru' ? 'Skor Akhir Siswa' : 'Skor Akhir Kamu' }}</h2>
                     <p class="text-sm font-medium text-slate-500">
                         Menjawab benar <span class="font-bold text-[#0052CC]">{{ $result->correct_answers ?? 0 }}</span> dari total <span class="font-bold text-[#0052CC]">{{ $result->total_questions ?? 0 }}</span> soal.
                     </p>
@@ -50,14 +68,14 @@
         </div>
 
         {{-- 🔥 PESAN EVALUASI KESELURUHAN (VERSI COMPACT & CLEAN) --}}
-        @if(auth()->user()->overall_comment)
+        @if(($result->user ?? auth()->user())->overall_comment)
             <div class="bg-amber-50/20 p-5 rounded-2xl border border-amber-100/60 mb-6 flex items-center gap-4">
                 <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0 border border-amber-100">
                     <i class="ph-fill ph-star text-lg text-amber-500"></i>
                 </div>
                 <div>
                     <h2 class="text-[9px] font-black text-amber-800 uppercase tracking-widest mb-0.5">Catatan Evaluasi Umum</h2>
-                    <p class="text-sm text-slate-600 font-medium italic leading-snug">"{{ auth()->user()->overall_comment }}"</p>
+                    <p class="text-sm text-slate-600 font-medium italic leading-snug">"{{ ($result->user ?? auth()->user())->overall_comment }}"</p>
                 </div>
             </div>
         @endif
@@ -210,7 +228,7 @@
 
                         {{-- Teks Soal --}}
                         <div class="mb-6">
-                            <div class="text-sm font-medium text-slate-800 leading-relaxed mb-4">{!! $q->question !!}</div>
+                            <div class="text-sm font-normal text-slate-800 leading-relaxed mb-4 whitespace-pre-line">{!! trim($q->question) !!}</div>
                             @if($q->question_image)
                                 <div class="rounded-xl overflow-hidden border border-slate-100 inline-block bg-slate-50">
                                     <img src="{{ asset('storage/' . $q->question_image) }}" class="max-h-52 w-auto object-contain">
@@ -251,8 +269,8 @@
                                                         <img src="{{ asset('storage/' . $opt['image']) }}" class="max-h-20 w-auto object-contain rounded-md border border-slate-200 shadow-sm bg-white mt-2">
                                                     @endif
                                                 </td>
-                                                <td class="px-2 py-3 text-center"><span class="inline-flex items-center justify-center min-w-10 px-2 py-1 rounded-lg border text-[10px] font-black {{ $benarClass }}">{{ ($userValue === 'benar' || $correctValue === 'benar') ? ($benarClass === 'bg-red-50 border-red-300 text-red-700' ? 'X' : 'V') : '-' }}</span></td>
-                                                <td class="px-2 py-3 text-center"><span class="inline-flex items-center justify-center min-w-10 px-2 py-1 rounded-lg border text-[10px] font-black {{ $salahClass }}">{{ ($userValue === 'salah' || $correctValue === 'salah') ? ($salahClass === 'bg-red-50 border-red-300 text-red-700' ? 'X' : 'V') : '-' }}</span></td>
+                                                <td class="px-2 py-3 text-center"><span class="inline-flex items-center justify-center min-w-10 px-2 py-1 rounded-lg border text-xs font-black {{ $benarClass }}">{{ ($userValue === 'benar' || $correctValue === 'benar') ? ($benarClass === 'bg-red-50 border-red-300 text-red-700' ? 'X' : 'V') : '-' }}</span></td>
+                                                <td class="px-2 py-3 text-center"><span class="inline-flex items-center justify-center min-w-10 px-2 py-1 rounded-lg border text-xs font-black {{ $salahClass }}">{{ ($userValue === 'salah' || $correctValue === 'salah') ? ($salahClass === 'bg-red-50 border-red-300 text-red-700' ? 'X' : 'V') : '-' }}</span></td>
                                                 <td class="px-4 py-3 text-center">
                                                     @if($isRowCorrect)
                                                         <span class="text-[10px] font-black bg-emerald-100 text-emerald-700 px-2 py-1 rounded uppercase tracking-wider">Benar</span>

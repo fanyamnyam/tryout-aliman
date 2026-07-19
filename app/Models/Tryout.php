@@ -15,6 +15,7 @@ class Tryout extends Model
         'schedule',
         'duration',
         'subject',
+        'anti_cheat',
         'created_by',
         'status'
     ];
@@ -31,6 +32,7 @@ class Tryout extends Model
 
     protected $casts = [
         'schedule' => 'datetime',
+        'anti_cheat' => 'boolean',
     ];
 
     // CEK APAKAH TRYOUT SUDAH SELESAI

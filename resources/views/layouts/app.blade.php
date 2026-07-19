@@ -23,20 +23,38 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="antialiased text-slate-900" x-data="{ openLogoutModal: false }">
+    <body class="antialiased text-slate-900" x-data="{ openLogoutModal: false, sidebarOpen: false, desktopSidebarCollapsed: sessionStorage.getItem('sidebarCollapsed') === 'true' }">
         
         <div class="flex h-screen overflow-hidden bg-[#F8FAFC]">
             
+            {{-- Mobile Sidebar Overlay --}}
+            <div x-show="sidebarOpen" 
+                 x-transition.opacity
+                 @click="sidebarOpen = false"
+                 class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[90] md:hidden"
+                 x-cloak></div>
+
+            {{-- Mobile: Floating Hamburger (selalu tampil, bukan bagian dari header halaman) --}}
+            <button @click="sidebarOpen = true"
+                    x-show="!sidebarOpen"
+                    class="fixed top-4 left-4 z-[80] md:hidden flex items-center justify-center w-10 h-10 bg-[#0052CC] text-white rounded-xl shadow-lg"
+                    title="Buka menu"
+                    x-cloak>
+                <i class="ph-bold ph-list text-xl"></i>
+            </button>
+
             @include('layouts.sidebar')
 
             <div class="flex-1 flex flex-col min-w-0">
                 
                 @isset($header)
                     <header class="bg-[#FDFDFF] border-b border-slate-200 shadow-sm shrink-0">
-                        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                            <h2 class="font-bold text-xl text-slate-800 leading-tight">
-                                {{ $header }}
-                            </h2>
+                        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 flex items-center gap-4">
+                            <div class="flex-1 overflow-hidden">
+                                <h2 class="font-bold text-xl text-slate-800 leading-tight truncate">
+                                    {{ $header }}
+                                </h2>
+                            </div>
                         </div>
                     </header>
                 @endisset
@@ -54,11 +72,12 @@
              MODAL LOGOUT
              ========================================================== --}}
         <div x-show="openLogoutModal" 
+             @click="openLogoutModal = false"
              class="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm" 
              x-transition 
              x-cloak>
             
-            <div class="bg-white rounded-[40px] p-10 max-w-md w-full mx-4 shadow-2xl text-center" @click.away="openLogoutModal = false">
+            <div class="bg-white rounded-[40px] p-10 max-w-md w-full mx-4 shadow-2xl text-center" @click.stop>
                 <h3 class="text-2xl font-black text-[#E11D48] mb-6 tracking-tight">Apakah kamu yakin untuk keluar?</h3>
                 
                 <div class="flex justify-center mb-8">
@@ -70,15 +89,15 @@
                 </p>
 
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <button @click="openLogoutModal = false" 
-                            class="flex-1 px-8 py-3 border-2 border-[#0052CC] text-[#0052CC] font-bold rounded-2xl hover:bg-slate-50 transition-all active:scale-95">
+                    <button type="button" @click="openLogoutModal = false" 
+                            class="flex-1 px-8 py-3 border-2 border-[#0052CC] text-[#0052CC] font-bold rounded-2xl hover:bg-slate-50 transition-colors">
                         Batalkan
                     </button>
                     
                     <form action="{{ route('logout') }}" method="POST" class="flex-1">
                         @csrf
                         <button type="submit" 
-                                class="w-full px-8 py-3 bg-[#0052CC] text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all active:scale-95">
+                                class="w-full px-8 py-3 bg-[#0052CC] text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-colors">
                             Ya, keluar
                         </button>
                     </form>

@@ -8,7 +8,7 @@
     {{-- 🔥 EVENT LISTENER: Mendeteksi saat browser kehilangan fokus (blur) atau kembali (focus) --}}
     <div class="flex h-screen bg-slate-50 overflow-hidden relative" 
          x-data="examHandler()" 
-         x-init="initData({{ $tryout->questions->toJson() }}, {{ $remainingSeconds }}, {{ $tryout->id }})"
+         x-init="initData({{ $tryout->questions->toJson() }}, {{ $remainingSeconds }}, {{ $tryout->id }}, {{ $tryout->anti_cheat ? 'true' : 'false' }})"
          @blur.window="handleBlur()"
          @focus.window="handleFocus()"
          x-cloak>
@@ -40,9 +40,48 @@
                             <span class="text-[#0052CC] font-black text-sm uppercase tracking-[0.2em] flex items-center gap-3">
                                 Pertanyaan <span x-text="currentStep + 1" class="bg-blue-50 px-3 py-1 rounded-lg text-lg"></span>
                             </span>
-                            <template x-if="currentQuestion()?.type === 'ganda_kompleks'"><span class="bg-purple-50 text-purple-600 px-3 py-1 rounded-lg font-bold text-[10px] flex items-center gap-1.5 border border-purple-100"><i class="ph-bold ph-check-square-offset"></i> Ganda Kompleks</span></template>
-                            <template x-if="currentQuestion()?.type === 'benar_salah'"><span class="bg-amber-50 text-amber-600 px-3 py-1 rounded-lg font-bold text-[10px] flex items-center gap-1.5 border border-amber-100"><i class="ph-bold ph-scales"></i> Benar / Salah</span></template>
-                            <template x-if="!currentQuestion()?.type || currentQuestion()?.type === 'pilihan_ganda'"><span class="bg-slate-50 text-slate-500 px-3 py-1 rounded-lg font-bold text-[10px] flex items-center gap-1.5 border border-slate-200"><i class="ph-bold ph-radio-button"></i> Pilihan Ganda</span></template>
+                            <template x-if="currentQuestion()?.type === 'ganda_kompleks'">
+                                <div class="relative group/tooltip cursor-help z-30">
+                                    <span class="bg-purple-50 text-purple-600 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1.5 border border-purple-100 shadow-sm hover:bg-purple-100 transition-all">
+                                        <i class="ph-bold ph-check-square-offset text-sm"></i> Ganda Kompleks
+                                        <i class="ph-bold ph-info text-xs opacity-70"></i>
+                                    </span>
+                                    <div class="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-xl shadow-xl opacity-0 group-hover/tooltip:opacity-100 pointer-events-none transition-all duration-200">
+                                        <div class="font-bold mb-1 flex items-center gap-1 text-purple-300">
+                                            <i class="ph-bold ph-info"></i> Petunjuk Ganda Kompleks
+                                        </div>
+                                        <p class="text-[11px] text-slate-200 leading-snug">Kamu dapat memilih lebih dari 1 jawaban yang dianggap benar.</p>
+                                    </div>
+                                </div>
+                            </template>
+                            <template x-if="currentQuestion()?.type === 'benar_salah'">
+                                <div class="relative group/tooltip cursor-help z-30">
+                                    <span class="bg-amber-50 text-amber-600 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1.5 border border-amber-100 shadow-sm hover:bg-amber-100 transition-all">
+                                        <i class="ph-bold ph-scales text-sm"></i> Benar / Salah
+                                        <i class="ph-bold ph-info text-xs opacity-70"></i>
+                                    </span>
+                                    <div class="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-xl shadow-xl opacity-0 group-hover/tooltip:opacity-100 pointer-events-none transition-all duration-200">
+                                        <div class="font-bold mb-1 flex items-center gap-1 text-amber-300">
+                                            <i class="ph-bold ph-info"></i> Petunjuk Benar / Salah
+                                        </div>
+                                        <p class="text-[11px] text-slate-200 leading-snug">Tentukan apakah setiap pernyataan bernilai Benar atau Salah.</p>
+                                    </div>
+                                </div>
+                            </template>
+                            <template x-if="!currentQuestion()?.type || currentQuestion()?.type === 'pilihan_ganda'">
+                                <div class="relative group/tooltip cursor-help z-30">
+                                    <span class="bg-slate-50 text-slate-600 px-3 py-1.5 rounded-xl font-bold text-[11px] flex items-center gap-1.5 border border-slate-200 shadow-sm hover:bg-slate-100 transition-all">
+                                        <i class="ph-bold ph-radio-button text-sm"></i> Pilihan Ganda
+                                        <i class="ph-bold ph-info text-xs opacity-70"></i>
+                                    </span>
+                                    <div class="absolute right-0 top-full mt-2 w-64 p-3 bg-slate-800 text-white text-xs rounded-xl shadow-xl opacity-0 group-hover/tooltip:opacity-100 pointer-events-none transition-all duration-200">
+                                        <div class="font-bold mb-1 flex items-center gap-1 text-blue-300">
+                                            <i class="ph-bold ph-info"></i> Petunjuk Pilihan Ganda
+                                        </div>
+                                        <p class="text-[11px] text-slate-200 leading-snug">Pilih 1 jawaban yang paling tepat dari opsi yang tersedia.</p>
+                                    </div>
+                                </div>
+                            </template>
                         </div>
 
                         <div class="text-slate-800 text-[15px] mb-6 leading-relaxed" style="font-family: 'Inter', sans-serif;">
@@ -53,6 +92,7 @@
                         </div>
 
                         <style>
+                            .question-content { white-space: pre-wrap; font-weight: normal; }
                             .question-content p { margin-bottom: 0.5rem; }
                             .question-content p:first-child { margin-top: 0; }
                         </style>
@@ -116,7 +156,7 @@
                     <label class="flex items-center gap-2.5 cursor-pointer group select-none bg-amber-50/50 px-6 py-3 rounded-2xl border border-amber-100 hover:bg-amber-50 transition-colors"><input type="checkbox" x-model="doubts[currentStep]" @change="saveProgress()" class="w-5 h-5 rounded border-slate-300 text-amber-500 focus:ring-amber-500 transition-all cursor-pointer"><span class="font-black text-xs uppercase tracking-widest text-amber-600 group-hover:text-amber-700 transition-colors">Ragu-ragu</span></label>
                     <div class="flex items-center gap-4">
                         <div x-show="currentStep === questions.length - 1" class="text-xs font-bold text-emerald-500 animate-pulse hidden md:flex"><i class="ph-fill ph-info"></i> Soal terakhir</div>
-                        <button @click="next()" x-show="currentStep < questions.length - 1" class="px-6 py-3 bg-[#0052CC] text-white rounded-2xl font-bold text-sm shadow-xl shadow-blue-200 hover:bg-blue-700 active:scale-95 flex items-center gap-2">Selanjutnya <i class="ph-bold ph-arrow-right text-lg"></i></button>
+                        <button @click="next()" x-show="currentStep < questions.length - 1" class="px-6 py-3 bg-[#0052CC] text-white rounded-2xl font-bold text-sm shadow-xl shadow-blue-200 hover:bg-blue-700 flex items-center gap-2">Selanjutnya <i class="ph-bold ph-arrow-right text-lg"></i></button>
                     </div>
                 </div>
             </div>
@@ -136,14 +176,14 @@
                 </div>
             </div>
             <div class="mt-8 pt-6 border-t border-slate-100">
-                <button @click="finish()" class="w-full py-4 bg-emerald-500 text-white rounded-[20px] font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-200 hover:bg-emerald-600 transition-all active:scale-95 flex items-center justify-center gap-2"><i class="ph-bold ph-check-circle text-xl"></i> Kumpulkan</button>
+                <button @click="finish()" class="w-full py-4 bg-emerald-500 text-white rounded-[20px] font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-200 hover:bg-emerald-600 transition-colors flex items-center justify-center gap-2"><i class="ph-bold ph-check-circle text-xl"></i> Kumpulkan</button>
             </div>
         </aside>
 
         {{-- 🔥 1. MODAL KONFIRMASI KUMPULKAN 🔥 --}}
         <div x-show="showConfirmModal" style="display: none;" class="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-            <div x-show="showConfirmModal" x-transition.opacity class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"></div>
-            <div x-show="showConfirmModal" @click.away="showConfirmModal = false" x-transition class="relative bg-white rounded-[40px] shadow-2xl max-w-md w-full p-8 text-center border border-slate-100">
+            <div x-show="showConfirmModal" x-transition.opacity @click="showConfirmModal = false" class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"></div>
+            <div x-show="showConfirmModal" @click.stop x-transition class="relative bg-white rounded-[40px] shadow-2xl max-w-md w-full p-8 text-center border border-slate-100">
                 <div class="w-20 h-20 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner"><i class="ph-fill ph-question text-4xl"></i></div>
                 <h3 class="text-2xl font-black text-slate-800 mb-3">Kumpulkan Jawaban?</h3>
                 <p class="text-sm text-slate-500 mb-6">Pastikan semua jawaban sudah kamu periksa dengan baik.</p>
@@ -166,7 +206,7 @@
                 <div class="bg-amber-50 text-amber-700 font-bold py-2 px-4 rounded-xl mb-6 text-sm border border-amber-100">
                     Pelanggaran ke: <span x-text="cheatCount" class="text-lg"></span> dari <span x-text="maxCheat"></span>
                 </div>
-                <button @click="dismissWarning()" class="w-full py-3.5 bg-amber-500 text-white rounded-xl font-black text-sm hover:bg-amber-600 transition-all active:scale-95 shadow-lg shadow-amber-200">
+                <button @click="dismissWarning()" class="w-full py-3.5 bg-amber-500 text-white rounded-xl font-black text-sm hover:bg-amber-600 transition-colors shadow-lg shadow-amber-200">
                     Saya Mengerti
                 </button>
             </div>
@@ -205,9 +245,11 @@
                 // State Keamanan
                 cheatCount: 0,
                 maxCheat: 3,
+                antiCheatEnabled: true,
 
-                initData(questionsData, remainingSeconds, tryoutId) {
+                initData(questionsData, remainingSeconds, tryoutId, antiCheat) {
                     this.tryoutId = tryoutId;
+                    this.antiCheatEnabled = antiCheat !== undefined ? Boolean(antiCheat) : true;
                     this.questions = (questionsData || []).map(q => {
                         if (typeof q.options === 'string') try { q.options = JSON.parse(q.options); } catch (e) { q.options = {}; }
                         return q;
@@ -268,6 +310,7 @@
                 
                 // LOGIKA ANTI-CHEAT (DIPANGGIL DARI EVENT @blur / @focus)
                 handleBlur() {
+                    if (!this.antiCheatEnabled) return; // Bypass jika fitur anti-contek dinonaktifkan guru
                     if (this.showForceSubmitModal || this.showConfirmModal) return; // Abaikan jika sedang proses submit
 
                     this.cheatCount++;

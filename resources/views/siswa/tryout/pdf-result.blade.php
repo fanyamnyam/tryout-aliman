@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
@@ -32,7 +32,7 @@
         .analytics-score { font-size: 17px; font-weight: 900; margin-bottom: 2px; }
         .analytics-label { font-size: 8px; font-weight: bold; color: #475569; text-transform: uppercase; }
 
-        .question-wrapper { margin-bottom: 24px; page-break-inside: avoid; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; }
+        .question-wrapper { margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; }
         .question-wrapper.correct { border-color: #bbf7d0; }
         .question-wrapper.wrong { border-color: #fecaca; }
         .q-header { width: 100%; margin-bottom: 12px; border-collapse: collapse; }
@@ -46,9 +46,9 @@
         .q-status .correct { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
         .q-status .wrong { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
         .q-status .empty { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
-        .q-text { font-size: 12px; font-weight: 600; margin: 8px 0 13px; color: #0f172a; }
+        .q-text { font-size: 12px; font-weight: normal; white-space: pre-line; margin: 6px 0 10px; color: #0f172a; }
 
-        .options-table { width: 100%; border-collapse: separate; border-spacing: 7px; margin: 0 -4px 12px; }
+        .options-table { width: 100%; border-collapse: separate; border-spacing: 7px; margin: 0 -4px 8px; page-break-inside: avoid; break-inside: avoid; }
         .option-cell { width: 50%; vertical-align: top; }
         .option-card { min-height: 39px; padding: 9px 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; }
         .option-card.correct { background: #ecfdf5; border-color: #22c55e; color: #047857; }
@@ -71,7 +71,7 @@
         .status-dot.key { background: #86efac; color: #047857; }
         .status-dot.wrong { background: #ef4444; }
 
-        .bs-table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 10px; }
+        .bs-table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 10px; page-break-inside: avoid; break-inside: avoid; }
         .bs-table th { background: #f8fafc; color: #475569; text-transform: uppercase; font-size: 8px; padding: 7px; border: 1px solid #e2e8f0; }
         .bs-table td { padding: 7px; border: 1px solid #e2e8f0; vertical-align: middle; }
         .bs-statement { color: #1e293b; font-weight: 600; }
@@ -83,7 +83,7 @@
         .bs-note.correct { color: #166534; }
         .bs-note.wrong { color: #991b1b; }
 
-        .explanation-box { background: #eff6ff; border-radius: 10px; padding: 12px; margin-top: 8px; font-size: 11px; color: #1e40af; border: 1px solid #bfdbfe; border-left: 4px solid #0052CC; }
+        .explanation-box { background: #eff6ff; border-radius: 10px; padding: 12px; margin-top: 8px; font-size: 11px; color: #1e40af; border: 1px solid #bfdbfe; border-left: 4px solid #0052CC; page-break-inside: avoid; break-inside: avoid; }
         .explanation-title { text-transform: uppercase; font-size: 9px; letter-spacing: .8px; color: #0052CC; font-weight: 900; margin-bottom: 6px; }
         .img-content { max-width: 100%; border-radius: 6px; margin: 8px 0; max-height: 150px; display: block; }
         .img-option { max-height: 46px; display: block; margin-top: 5px; }
@@ -107,16 +107,26 @@
                     <tr><td class="label">Nama</td><td>: <strong>{{ $user->name }}</strong></td></tr>
                     <tr><td class="label">NISN</td><td>: {{ $user->student_nisn ?? $user->username }}</td></tr>
                     <tr><td class="label">Kelas</td><td>: {{ $user->class ?? '-' }}</td></tr>
+                    @php
+                        $startTime = $tryout->schedule ? \Carbon\Carbon::parse($tryout->schedule) : null;
+                        $endTime = $startTime ? $startTime->copy()->addMinutes($tryout->duration) : null;
+                    @endphp
                     <tr>
                         <td class="label">Hari/Tgl</td>
                         <td>:
-                            @if($tryout->schedule)
-                                {{ $tryout->schedule->translatedFormat('l, d F Y') }}
+                            @if($startTime)
+                                {{ $startTime->translatedFormat('l, d F Y') }}
                             @else
                                 {{ \Carbon\Carbon::parse($date)->translatedFormat('l, d F Y') }}
                             @endif
                         </td>
                     </tr>
+                    @if($startTime && $endTime)
+                    <tr>
+                        <td class="label">Waktu</td>
+                        <td>: {{ $startTime->format('H:i') }} - {{ $endTime->format('H:i') }} WIB ({{ $tryout->duration }} Menit)</td>
+                    </tr>
+                    @endif
                 </table>
             </td>
             <td class="score-card">
@@ -273,7 +283,7 @@
                 </tr>
             </table>
 
-            <div class="q-text">{!! $q->question ?? '' !!}</div>
+            <div class="q-text">{!! trim($q->question ?? '') !!}</div>
 
             @if(isset($q->question_image) && $q->question_image)
                 <img src="{{ public_path('storage/' . $q->question_image) }}" class="img-content">
@@ -313,8 +323,8 @@
                                         <br><img src="{{ public_path('storage/' . $opt['image']) }}" class="img-option">
                                     @endif
                                 </td>
-                                <td class="bs-choice"><span class="bs-mark {{ $benarClass }}">{!! $userValue === 'benar' || $correctValue === 'benar' ? ($benarClass === 'wrong' ? '&#10005;' : '&#10003;') : '-' !!}</span></td>
-                                <td class="bs-choice"><span class="bs-mark {{ $salahClass }}">{!! $userValue === 'salah' || $correctValue === 'salah' ? ($salahClass === 'wrong' ? '&#10005;' : '&#10003;') : '-' !!}</span></td>
+                                <td class="bs-choice"><span class="bs-mark {{ $benarClass }}">{{ $userValue === 'benar' || $correctValue === 'benar' ? ($benarClass === 'wrong' ? 'X' : 'V') : '-' }}</span></td>
+                                <td class="bs-choice"><span class="bs-mark {{ $salahClass }}">{{ $userValue === 'salah' || $correctValue === 'salah' ? ($salahClass === 'wrong' ? 'X' : 'V') : '-' }}</span></td>
                                 <td><span class="bs-note {{ $noteClass }}">{{ $noteText }}</span></td>
                             </tr>
                         @endforeach
@@ -340,13 +350,13 @@
                                         $cardClass = 'correct';
                                         $statusLabelClass = 'correct';
                                         $statusLabel = 'Jawaban Kamu';
-                                        $statusDot = '<span class="status-dot correct">✓</span>';
-                                        if ($tipeSoal === 'ganda_kompleks') $leftMark = '[✓]';
+                                        $statusDot = '<span class="status-dot correct">V</span>';
+                                        if ($tipeSoal === 'ganda_kompleks') $leftMark = '[V]';
                                     } elseif ($isCorrectKey) {
                                         $cardClass = 'key-only';
                                         $statusLabelClass = 'key';
                                         $statusLabel = 'Kunci Jawaban';
-                                        $statusDot = '<span class="status-dot key">&#10003;</span>';
+                                        $statusDot = '<span class="status-dot key">V</span>';
                                         if ($tipeSoal === 'ganda_kompleks') $leftMark = '&#9744;';
                                     } elseif ($isUserChoice) {
                                         $cardClass = 'wrong';

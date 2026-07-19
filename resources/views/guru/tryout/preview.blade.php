@@ -12,7 +12,7 @@
 
 <x-app-layout>
 {{-- Inisialisasi x-data untuk Modal Publish --}}
-<div x-data="{ openPublishModal: false }" class="h-[calc(100vh-80px)] overflow-y-auto bg-slate-50/50 pb-24">
+<div x-data="{ openPublishModal: false }" class="bg-slate-50/50 pb-24">
     <div class="max-w-5xl ml-10 py-10 px-6">
 
         {{-- HEADER --}}
@@ -35,7 +35,7 @@
             @if($isLocked)
                 <a href="{{ route('guru.tryout.download', $tryout->id) }}" 
                 @click="$dispatch('toast-event', 'Soal tryout berhasil diunduh')"
-                class="inline-flex items-center justify-center gap-2 bg-emerald-500 text-white hover:bg-emerald-600 px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-200 active:scale-95">
+                class="inline-flex items-center justify-center gap-2 bg-emerald-500 text-white hover:bg-emerald-600 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors shadow-lg shadow-emerald-200">
                     <i class="ph-bold ph-download-simple text-lg"></i>
                     Unduh PDF
                 </a>
@@ -116,7 +116,7 @@
 
                         {{-- PERTANYAAN & GAMBAR SOAL --}}
                         <div class="mb-8">
-                            <p class="text-sm font-medium text-slate-800 leading-relaxed mb-4 whitespace-pre-line">{{ $q->question }}</p>
+                            <p class="text-sm font-normal text-slate-800 leading-relaxed mb-4 whitespace-pre-wrap">{!! $q->question !!}</p>
                             @if($q->question_image)
                                 <div class="rounded-xl overflow-hidden border border-slate-100 inline-block bg-slate-50">
                                     <img src="{{ asset('storage/' . $q->question_image) }}" class="max-h-64 w-auto object-contain">
@@ -261,7 +261,7 @@
                     <i class="ph-bold ph-arrow-left"></i> Kembali ke Edit Soal
                 </a>
 
-                <button @click="openPublishModal = true" class="bg-[#0052CC] hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold text-sm shadow-xl shadow-blue-200 active:scale-95 flex items-center gap-2 transition-all">
+                <button type="button" @click="openPublishModal = true" class="bg-[#0052CC] hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold text-sm shadow-xl shadow-blue-200 flex items-center gap-2 transition-colors">
                     Unggah Tryout <i class="ph-bold ph-paper-plane-tilt text-lg"></i>
                 </button>
             </div>
@@ -269,11 +269,12 @@
 
         {{-- MODAL KONFIRMASI --}}
         <div x-show="openPublishModal" 
+             @click="openPublishModal = false"
              class="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm" 
              x-transition 
              x-cloak>
             
-            <div class="bg-white rounded-[32px] p-10 max-w-md w-full mx-4 shadow-2xl text-center" @click.away="openPublishModal = false">
+            <div class="bg-white rounded-[32px] p-10 max-w-md w-full mx-4 shadow-2xl text-center" @click.stop>
                 <h3 class="text-2xl font-black text-[#0052CC] mb-6 tracking-tight">Unggah Tryout?</h3>
                 
                 <div class="flex justify-center mb-8">
@@ -285,7 +286,7 @@
                 </p>
 
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <button @click="openPublishModal = false" class="flex-1 py-3 border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-all text-sm">
+                    <button type="button" @click="openPublishModal = false" class="flex-1 py-3 border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-all text-sm">
                         Batalkan
                     </button>
                     

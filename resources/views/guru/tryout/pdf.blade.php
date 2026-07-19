@@ -102,15 +102,12 @@
         /* ================= QUESTION ================= */
 
         .question-card{
-
             page-break-inside:avoid;
-
+            break-inside:avoid;
             border:1px solid #E5E7EB;
             border-radius:14px;
-
             padding:15px;
-
-            margin-bottom:24px;
+            margin-bottom:14px;
         }
 
         .question-header{
@@ -179,13 +176,11 @@
         }
 
         .question-text{
-
             font-size:12px;
-            font-weight:700;
-
+            font-weight:normal;
+            white-space:pre-line;
             color:#0F172A;
-
-            margin:10px 0 12px;
+            margin:6px 0 10px;
         }
 
         /* ================= IMAGES ================= */

@@ -82,6 +82,8 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:guru'])->prefix('guru')->name('guru.')->group(function () {
         Route::get('/dashboard', [TryoutController::class, 'dashboard'])->name('dashboard');
         Route::get('/monitoring/siswa/{id}', [TryoutController::class, 'studentDetail'])->name('monitoring.student-detail');
+        Route::get('/monitoring/result/{id}', [TryoutController::class, 'studentResult'])->name('monitoring.result');
+        Route::get('/monitoring/result/{id}/download', [TryoutController::class, 'downloadStudentResult'])->name('monitoring.download-result');
         Route::post('/monitoring/siswa/{id}/overall-comment', [TryoutController::class, 'saveOverallComment'])->name('monitoring.overall-comment');
         Route::post('/monitoring/result/{id}/comment', [TryoutController::class, 'saveResultComment'])->name('monitoring.result-comment');
         
@@ -104,6 +106,9 @@ Route::middleware(['auth'])->group(function () {
             
             // Route untuk menghentikan tryout yang sedang berjalan
             Route::post('/tryout/{id}/stop', 'stopExam')->name('tryout.stop');
+            
+            // Route untuk menduplikasi tryout
+            Route::post('/tryout/{id}/duplicate', 'duplicate')->name('tryout.duplicate');
         });
 
         Route::get('/monitoring', [TryoutController::class, 'monitoring'])->name('monitoring.index');

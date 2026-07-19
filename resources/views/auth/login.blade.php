@@ -111,7 +111,7 @@
                         <x-input-error :messages="$errors->get('password')" class="mt-2" />
                     </div>
 
-                    <button type="submit" class="w-full py-3.5 bg-[#0052CC] hover:bg-[#0041a3] text-white font-black text-lg rounded-2xl shadow-[0_8px_15px_rgba(0,82,204,0.3)] transition-all transform active:scale-[0.97] mt-8">
+                    <button type="submit" class="w-full py-3.5 bg-[#0052CC] hover:bg-[#0041a3] text-white font-black text-lg rounded-2xl shadow-[0_8px_15px_rgba(0,82,204,0.3)] transition-colors mt-8">
                         Masuk
                     </button>
                 </form>

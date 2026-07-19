@@ -1,7 +1,6 @@
 <x-app-layout>
 
-{{-- 🔥 WRAPPER SCROLL --}}
-<div class="h-[calc(100vh-80px)] overflow-y-auto relative bg-slate-50/50">
+<div class="relative bg-slate-50/50">
 
     <div class="max-w-5xl ml-10 py-10 px-6">
 
@@ -30,7 +29,7 @@
                 </div>
             </div>
 
-            <a href="{{ route('guru.tryout.preview', $tryout->id) }}" class="inline-flex items-center justify-center gap-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all border border-emerald-200 shadow-sm shrink-0 active:scale-95">
+            <a href="{{ route('guru.tryout.preview', $tryout->id) }}" class="inline-flex items-center justify-center gap-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-colors border border-emerald-200 shadow-sm shrink-0">
                 <i class="ph-bold ph-eye text-lg"></i>
                 Preview Soal
             </a>
@@ -106,8 +105,34 @@
 
                     {{-- PERTANYAAN --}}
                     <div>
-                        <label class="text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest">Pertanyaan <span class="text-red-500">*</span></label>
-                        <textarea name="question" id="question" placeholder="Ketikkan soal..." class="input-field w-full border border-slate-200 rounded-2xl p-4 text-sm transition-all focus:ring-2 focus:ring-[#0052CC]/20 focus:border-[#0052CC] min-h-[100px]"></textarea>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pertanyaan <span class="text-red-500">*</span></label>
+                            
+                            {{-- TOOLBAR FORMATTING --}}
+                            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                                <button type="button" onclick="insertFormat('question', '<b>', '</b>')" 
+                                        class="w-7 h-7 bg-white hover:bg-slate-50 text-slate-700 font-black text-xs rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Tebal (Bold)">
+                                    B
+                                </button>
+                                <button type="button" onclick="insertFormat('question', '<i>', '</i>')" 
+                                        class="w-7 h-7 bg-white hover:bg-slate-50 text-slate-700 italic font-bold text-xs rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Miring (Italic)">
+                                    I
+                                </button>
+                                <button type="button" onclick="insertFormat('question', '<u>', '</u>')" 
+                                        class="w-7 h-7 bg-white hover:bg-slate-50 text-slate-700 underline font-bold text-xs rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Garis Bawah (Underline)">
+                                    U
+                                </button>
+                                <button type="button" onclick="insertTab('question')" 
+                                        class="px-2 h-7 bg-white hover:bg-slate-50 text-slate-600 font-bold text-[10px] uppercase rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm gap-1" title="Indendasi / Tab">
+                                    <i class="ph-bold ph-text-indent text-xs"></i> Tab
+                                </button>
+                            </div>
+                        </div>
+                        <textarea name="question" id="question" 
+                                  oninput="autoResize(this); updateLivePreview('question'); validateForm(); saveToLocalStorage();" 
+                                  placeholder="Ketikkan soal..." 
+                                  class="input-field w-full border border-slate-200 rounded-2xl p-4 text-sm transition-all focus:ring-2 focus:ring-[#0052CC]/20 focus:border-[#0052CC] min-h-[100px] max-h-[350px] resize-none overflow-y-auto"></textarea>
+                        <div id="live_preview_question" class="mt-2 p-3 bg-blue-50/40 rounded-xl border border-blue-100/60 text-xs text-slate-700 whitespace-pre-line hidden"></div>
                     </div>
 
                     {{-- DRAG & DROP SOAL --}}
@@ -168,8 +193,17 @@
                                     <span class="font-black text-slate-700 w-6 text-center text-sm shrink-0" x-text="jenisSoal === 'benar_salah' ? '{{ $index + 1 }}' : '{{ $opt }}'"></span>
                                     
                                     {{-- TEKS OPSI --}}
-                                    <input type="text" name="opt_{{ $lowerOpt }}" id="opt_{{ $lowerOpt }}" :placeholder="jenisSoal === 'benar_salah' ? 'Isi pernyataan {{ $index + 1 }}...' : 'Isi teks pilihan {{ $opt }}...'" class="input-field flex-1 border-none focus:ring-0 px-2 py-1 text-sm text-slate-700 bg-transparent min-w-0">
+                                    <textarea name="opt_{{ $lowerOpt }}" id="opt_{{ $lowerOpt }}" rows="1" 
+                                              oninput="autoResize(this); updateLivePreview('opt_{{ $lowerOpt }}'); validateForm(); saveToLocalStorage();" 
+                                              :placeholder="jenisSoal === 'benar_salah' ? 'Isi pernyataan {{ $index + 1 }}...' : 'Isi teks pilihan {{ $opt }}...'" 
+                                              class="input-field flex-1 border-none focus:ring-0 px-2 py-1.5 text-sm text-slate-700 bg-transparent min-w-0 min-h-[38px] max-h-[160px] resize-none overflow-y-auto"></textarea>
                                     
+                                    {{-- TOOLBAR FORMATTING OPSI --}}
+                                    <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+                                        <button type="button" onclick="insertFormat('opt_{{ $lowerOpt }}', '<b>', '</b>')" class="w-6 h-6 bg-white hover:bg-slate-50 text-slate-700 font-black text-[11px] rounded border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Bold (Tebal)">B</button>
+                                        <button type="button" onclick="insertFormat('opt_{{ $lowerOpt }}', '<i>', '</i>')" class="w-6 h-6 bg-white hover:bg-slate-50 text-slate-700 italic font-bold text-[11px] rounded border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Italic (Miring)">I</button>
+                                    </div>
+
                                     {{-- UPLOAD GAMBAR OPSI --}}
                                     <label class="cursor-pointer text-slate-400 hover:text-[#0052CC] p-1.5 rounded-xl hover:bg-blue-50 transition-colors shrink-0 group/icon" title="Unggah Gambar">
                                         <i class="ph-bold ph-image text-xl group-hover/icon:scale-110 transition-transform"></i>
@@ -195,6 +229,8 @@
                                         <i class="ph-bold ph-x text-[10px]"></i>
                                     </button>
                                 </div>
+                                {{-- Live Format Preview Opsi --}}
+                                <div id="live_preview_opt_{{ $lowerOpt }}" class="hidden ml-16 text-xs text-slate-600 font-medium whitespace-pre-line p-2 bg-blue-50/50 rounded-lg border border-blue-100"></div>
                             </div>
                             @endforeach
                         </div>
@@ -210,8 +246,34 @@
 
                     {{-- PEMBAHASAN --}}
                     <div>
-                        <label class="text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest">Pembahasan <span class="text-red-500">*</span></label>
-                        <textarea name="explanation" id="explanation" placeholder="Ketikkan pembahasan..." class="input-field w-full border border-slate-200 rounded-2xl p-4 text-sm transition-all focus:ring-2 focus:ring-[#0052CC]/20 focus:border-[#0052CC] min-h-[100px]"></textarea>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pembahasan <span class="text-red-500">*</span></label>
+                            
+                            {{-- TOOLBAR FORMATTING PEMBAHASAN --}}
+                            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                                <button type="button" onclick="insertFormat('explanation', '<b>', '</b>')" 
+                                        class="w-7 h-7 bg-white hover:bg-slate-50 text-slate-700 font-black text-xs rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Tebal (Bold)">
+                                    B
+                                </button>
+                                <button type="button" onclick="insertFormat('explanation', '<i>', '</i>')" 
+                                        class="w-7 h-7 bg-white hover:bg-slate-50 text-slate-700 italic font-bold text-xs rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Miring (Italic)">
+                                    I
+                                </button>
+                                <button type="button" onclick="insertFormat('explanation', '<u>', '</u>')" 
+                                        class="w-7 h-7 bg-white hover:bg-slate-50 text-slate-700 underline font-bold text-xs rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm" title="Garis Bawah (Underline)">
+                                    U
+                                </button>
+                                <button type="button" onclick="insertTab('explanation')" 
+                                        class="px-2 h-7 bg-white hover:bg-slate-50 text-slate-600 font-bold text-[10px] uppercase rounded-lg border border-slate-200 flex items-center justify-center transition-all shadow-sm gap-1" title="Indendasi / Tab">
+                                    <i class="ph-bold ph-text-indent text-xs"></i> Tab
+                                </button>
+                            </div>
+                        </div>
+                        <textarea name="explanation" id="explanation" 
+                                  oninput="autoResize(this); updateLivePreview('explanation'); validateForm(); saveToLocalStorage();" 
+                                  placeholder="Ketikkan pembahasan..." 
+                                  class="input-field w-full border border-slate-200 rounded-2xl p-4 text-sm transition-all focus:ring-2 focus:ring-[#0052CC]/20 focus:border-[#0052CC] min-h-[100px] max-h-[300px] resize-none overflow-y-auto"></textarea>
+                        <div id="live_preview_explanation" class="mt-2 p-3 bg-blue-50/40 rounded-xl border border-blue-100/60 text-xs text-slate-700 whitespace-pre-line hidden"></div>
                     </div>
 
                     {{-- DRAG & DROP PEMBAHASAN --}}
@@ -228,7 +290,7 @@
                         </button>
                     </div>
 
-                    <button type="submit" id="submitBtn" class="w-full bg-[#0052CC] hover:bg-blue-700 text-white py-3.5 rounded-2xl font-bold text-sm opacity-50 transition-all shadow-lg shadow-blue-200 active:scale-95 disabled:hover:scale-100" disabled>+ Simpan Soal</button>
+                    <button type="submit" id="submitBtn" class="w-full bg-[#0052CC] hover:bg-blue-700 text-white py-3.5 rounded-2xl font-bold text-sm opacity-50 transition-colors shadow-lg shadow-blue-200" disabled>+ Simpan Soal</button>
                 </form>
             </div>
 
@@ -268,7 +330,7 @@
                 </div>
 
                 {{-- TOMBOL SIMPAN DRAFT TRYOUT --}}
-                <button type="button" onclick="saveDraft(event)" class="w-full mt-3 flex items-center justify-center gap-2 bg-[#0052CC] border border-[#0052CC] text-white hover:bg-blue-700 py-3 rounded-2xl font-bold text-xs transition-all shadow-md shadow-blue-200 active:scale-95">
+                <button type="button" onclick="saveDraft(event)" class="w-full mt-3 flex items-center justify-center gap-2 bg-[#0052CC] border border-[#0052CC] text-white hover:bg-blue-700 py-3 rounded-2xl font-bold text-xs transition-colors shadow-md shadow-blue-200">
                     <i class="ph-bold ph-floppy-disk text-base"></i>
                     Simpan Draft Tryout
                 </button>
@@ -299,6 +361,84 @@
 <style> [x-cloak] { display: none !important; } </style>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 <script>
+// --- HELPER FORMATTING TOOLBAR & AUTO-RESIZE ---
+function autoResize(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    const computedMax = parseInt(window.getComputedStyle(el).maxHeight) || 300;
+    el.style.height = Math.min(el.scrollHeight, computedMax) + 'px';
+}
+
+function updateLivePreview(fieldId) {
+    const input = document.getElementById(fieldId);
+    const preview = document.getElementById('live_preview_' + fieldId);
+    if (!input || !preview) return;
+    const val = input.value.trim();
+    if (val && (val.includes('<b') || val.includes('<i') || val.includes('<u') || val.includes('\n'))) {
+        preview.innerHTML = '<span class="font-bold text-[10px] text-[#0052CC] block mb-1 uppercase tracking-wider">Tampilan Format Live:</span>' + val;
+        preview.classList.remove('hidden');
+    } else {
+        preview.classList.add('hidden');
+    }
+}
+
+function updateAllPreviewsAndResize() {
+    ['question', 'explanation', 'opt_a', 'opt_b', 'opt_c', 'opt_d', 'opt_e'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            autoResize(el);
+            updateLivePreview(id);
+        }
+    });
+}
+
+function insertFormat(fieldId, tagOpen, tagClose) {
+    const textarea = document.getElementById(fieldId);
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const selected = text.substring(start, end);
+    const replacement = tagOpen + (selected || '') + tagClose;
+    textarea.value = text.substring(0, start) + replacement + text.substring(end);
+    textarea.selectionStart = start + tagOpen.length;
+    textarea.selectionEnd = start + tagOpen.length + (selected ? selected.length : 0);
+    textarea.focus();
+    autoResize(textarea);
+    updateLivePreview(fieldId);
+    if (typeof saveToLocalStorage === 'function') saveToLocalStorage();
+}
+
+function insertTab(fieldId) {
+    const textarea = document.getElementById(fieldId);
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const tabStr = "\t";
+    textarea.value = text.substring(0, start) + tabStr + text.substring(end);
+    textarea.selectionStart = textarea.selectionEnd = start + tabStr.length;
+    textarea.focus();
+    autoResize(textarea);
+    updateLivePreview(fieldId);
+    if (typeof saveToLocalStorage === 'function') saveToLocalStorage();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    ['question', 'explanation', 'opt_a', 'opt_b', 'opt_c', 'opt_d', 'opt_e'].forEach(id => {
+        const textarea = document.getElementById(id);
+        if (textarea) {
+            textarea.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    insertTab(id);
+                }
+            });
+        }
+    });
+    setTimeout(updateAllPreviewsAndResize, 100);
+});
+
 // --- GLOBAL STATE ---
 let unsavedNewQuestion = null; 
 
@@ -359,6 +499,7 @@ function hapusOpsi(opt) {
     if (cb) cb.checked = false;
     
     document.querySelectorAll(`input[name="correct_bs_${opt}"]`).forEach(r => r.checked = false);
+    updateLivePreview('opt_' + opt);
 }
 
 // 🔥 GET DATA (Mendukung hingga Opsi E)
@@ -405,6 +546,8 @@ function setFormData(data) {
     document.getElementById('opt_c').value = data.opt_c || "";
     document.getElementById('opt_d').value = data.opt_d || "";
     document.getElementById('opt_e').value = data.opt_e || "";
+
+    setTimeout(updateAllPreviewsAndResize, 50);
 
     // Reset pilihan sebelumnya
     document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
@@ -780,6 +923,8 @@ document.addEventListener('DOMContentLoaded', function () {
     new Sortable(sortableList, {
         handle: '.drag-handle',
         animation: 200,
+        filter: 'button, input, textarea, a',
+        preventOnFilter: false,
         onEnd: function () {
             const items = [...document.querySelectorAll('#sortable-list .question-card')];
             const orders = items.map(card => card.dataset.id);

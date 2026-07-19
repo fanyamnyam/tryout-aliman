@@ -74,112 +74,114 @@
                     </a>
                 @else
                     <h2 class="text-2xl font-bold text-slate-700 mb-6 tracking-tight">Belum ada data {{ str_replace('_', ' ', $role) }}</h2>
-                    <a href="{{ route('admin.users.create', ['role' => $role]) }}" class="flex items-center gap-2 bg-[#0052CC] hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-200 active:scale-95">
+                    <a href="{{ route('admin.users.create', ['role' => $role]) }}" class="flex items-center gap-2 bg-[#0052CC] hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-colors shadow-lg shadow-blue-200">
                         Tambah data <span class="text-xl">+</span>
                     </a>
                 @endif
             </div>
         @else
             {{-- 🔥 TAMBAH mb-36 AGAR TABEL BISA DI-SCROLL LEBIH JAUH KE BAWAH --}}
-            <div class="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden mb-36">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-blue-100/50">
-                            <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">No</th>
-                            
-                            <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
-                                <a href="{{ request()->fullUrlWithQuery(['sort' => 'username', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
-                                    @if($role == 'orang_tua' || $role == 'orang_tua') Username orang_tua @elseif($role == 'admin') Username @elseif($role == 'guru') Nomor Telepon @else NISN @endif
-                                    <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100 transition-opacity"></i>
-                                </a>
-                            </th>
-
-                            @if($role == 'orang_tua' || $role == 'orang_tua')
-                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
-                                    <a href="{{ request()->fullUrlWithQuery(['sort' => 'student_nisn', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
-                                        NISN Anak <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
-                                    </a>
-                                </th>
-                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
-                                    <a href="{{ request()->fullUrlWithQuery(['sort' => 'nama_anak', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
-                                        Nama Lengkap Anak <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
-                                    </a>
-                                </th>
-                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">Kelas</th>
-                            @else
-                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
-                                    <a href="{{ request()->fullUrlWithQuery(['sort' => 'name', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
-                                        Nama Lengkap <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
-                                    </a>
-                                </th>
-                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">Jenis Kelamin</th>
+            <div class="bg-white rounded-[32px] shadow-sm border border-slate-100 mb-36">
+                <div class="overflow-x-auto w-full rounded-[32px]">
+                    <table class="w-full text-left border-collapse min-w-[800px]">
+                        <thead>
+                            <tr class="bg-blue-100/50">
+                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">No</th>
                                 
-                                @if($role == 'siswa')
+                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
+                                    <a href="{{ request()->fullUrlWithQuery(['sort' => 'username', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
+                                        @if($role == 'orang_tua' || $role == 'orang_tua') Username orang_tua @elseif($role == 'admin') Username @elseif($role == 'guru') Nomor Telepon @else NISN @endif
+                                        <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100 transition-opacity"></i>
+                                    </a>
+                                </th>
+
+                                @if($role == 'orang_tua' || $role == 'orang_tua')
                                     <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
-                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'class', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
-                                            Kelas <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'student_nisn', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
+                                            NISN Anak <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
                                         </a>
                                     </th>
                                     <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
-                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'angkatan', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
-                                            Angkatan <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'nama_anak', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
+                                            Nama Lengkap Anak <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
                                         </a>
                                     </th>
+                                    <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">Kelas</th>
+                                @else
+                                    <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'name', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
+                                            Nama Lengkap <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
+                                        </a>
+                                    </th>
+                                    <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">Jenis Kelamin</th>
+                                    
+                                    @if($role == 'siswa')
+                                        <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
+                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'class', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
+                                                Kelas <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
+                                            </a>
+                                        </th>
+                                        <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest">
+                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'angkatan', 'direction' => request('direction') == 'asc' ? 'desc' : 'asc']) }}" class="flex items-center gap-2 group">
+                                                Angkatan <i class="ph-bold ph-arrows-down-up opacity-50 group-hover:opacity-100"></i>
+                                            </a>
+                                        </th>
+                                    @endif
                                 @endif
-                            @endif
-                            
-                            <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach($users as $index => $user)
-                        <tr class="hover:bg-blue-50/30 transition-colors">
-                            <td class="px-6 py-4 text-slate-600 font-medium">{{ $index + 1 }}</td>
-                            <td class="px-6 py-4 text-slate-600 font-bold tracking-tight">{{ $user->username }}</td>
-                            
-                            @if($role == 'orang_tua' || $role == 'orang_tua')
-                                <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->student_nisn }}</td>
-                                <td class="px-6 py-4 text-slate-800 font-bold">{{ $user->student->name ?? 'Siswa Tidak Ditemukan' }}</td>
-                                <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->student->class ?? '-' }}</td>
-                            @else
-                                <td class="px-6 py-4 text-slate-800 font-bold">{{ $user->name }}</td>
-                                <td class="px-6 py-4 text-slate-600 uppercase font-bold">{{ $user->gender ?? '-' }}</td>
                                 
-                                @if($role == 'siswa')
-                                    <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->class ?? '-' }}</td>
-                                    <td class="px-6 py-4 text-slate-600 font-bold">{{ $user->angkatan ?? '-' }}</td>
+                                <th class="px-6 py-5 text-[#1E3A8A] font-black text-sm uppercase tracking-widest text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($users as $index => $user)
+                            <tr class="hover:bg-blue-50/30 transition-colors">
+                                <td class="px-6 py-4 text-slate-600 font-medium">{{ $index + 1 }}</td>
+                                <td class="px-6 py-4 text-slate-600 font-bold tracking-tight">{{ $user->username }}</td>
+                                
+                                @if($role == 'orang_tua' || $role == 'orang_tua')
+                                    <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->student_nisn }}</td>
+                                    <td class="px-6 py-4 text-slate-800 font-bold">{{ $user->student->name ?? 'Siswa Tidak Ditemukan' }}</td>
+                                    <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->student->class ?? '-' }}</td>
+                                @else
+                                    <td class="px-6 py-4 text-slate-800 font-bold">{{ $user->name }}</td>
+                                    <td class="px-6 py-4 text-slate-600 uppercase font-bold">{{ $user->gender ?? '-' }}</td>
+                                    
+                                    @if($role == 'siswa')
+                                        <td class="px-6 py-4 text-slate-600 font-medium">{{ $user->class ?? '-' }}</td>
+                                        <td class="px-6 py-4 text-slate-600 font-bold">{{ $user->angkatan ?? '-' }}</td>
+                                    @endif
                                 @endif
-                            @endif
 
-                            <td class="px-6 py-4">
-                                <div class="flex items-center justify-center gap-4">
-                                    <a href="{{ route('admin.users.edit', $user->id) }}" class="hover:scale-110 transition-transform">
-                                        <img src="{{ asset('images/edit.png') }}" alt="Edit" class="w-6 h-6">
-                                    </a>
-                                    <button type="button" 
-                                            @click="openDeleteModal = true; deleteUrl = '{{ route('admin.users.destroy', $user->id) }}'; userName = '{{ $user->username }}'"
-                                            class="hover:scale-110 transition-transform">
-                                        <img src="{{ asset('images/delete.png') }}" alt="Hapus" class="w-6 h-6">
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-center gap-4">
+                                        <a href="{{ route('admin.users.edit', $user->id) }}" class="hover:scale-110 transition-transform">
+                                            <img src="{{ asset('images/edit.png') }}" alt="Edit" class="w-6 h-6">
+                                        </a>
+                                        <button type="button" 
+                                                @click="openDeleteModal = true; deleteUrl = '{{ route('admin.users.destroy', $user->id) }}'; userName = '{{ $user->username }}'"
+                                                class="hover:scale-110 transition-transform">
+                                            <img src="{{ asset('images/delete.png') }}" alt="Hapus" class="w-6 h-6">
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
 
         {{-- 🔥 TOMBOL TAMBAH DATA (Di luar kondisi IF agar tetap muncul) --}}
         <div class="fixed bottom-10 right-10 z-50">
-            <a href="{{ route('admin.users.create', ['role' => $role]) }}" class="flex items-center gap-2 bg-[#0052CC] hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-black shadow-2xl shadow-blue-300 transition-all active:scale-95">
+            <a href="{{ route('admin.users.create', ['role' => $role]) }}" class="flex items-center gap-2 bg-[#0052CC] hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-black shadow-2xl shadow-blue-300 transition-colors">
                 Tambah data <span class="text-xl">+</span>
             </a>
         </div>
 
         {{-- Modal Hapus --}}
-        <div x-show="openDeleteModal" class="fixed inset-0 z-[99] flex items-center justify-center bg-black/50 backdrop-blur-sm" x-transition x-cloak>
-            <div class="bg-white rounded-[40px] p-10 max-w-md w-full mx-4 shadow-2xl text-center" @click.away="openDeleteModal = false">
+        <div x-show="openDeleteModal" @click="openDeleteModal = false" class="fixed inset-0 z-[99] flex items-center justify-center bg-black/50 backdrop-blur-sm" x-transition x-cloak>
+            <div class="bg-white rounded-[40px] p-10 max-w-md w-full mx-4 shadow-2xl text-center" @click.stop>
                 <div class="flex justify-center mb-6">
                     <div class="w-24 h-24 bg-rose-50 rounded-full flex items-center justify-center">
                         <img src="{{ asset('images/hapus.png') }}" class="w-16 h-16">
@@ -190,7 +192,7 @@
                     Yakin mau menghapus data <span class="font-black text-slate-800" x-text="userName"></span>?
                 </p>
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <button @click="openDeleteModal = false" class="flex-1 px-8 py-3 border-2 border-blue-100 text-[#0052CC] font-bold rounded-xl hover:bg-slate-50 transition-all">Batalkan</button>
+                    <button type="button" @click="openDeleteModal = false" class="flex-1 px-8 py-3 border-2 border-blue-100 text-[#0052CC] font-bold rounded-xl hover:bg-slate-50 transition-all">Batalkan</button>
                     <form :action="deleteUrl" method="POST" class="flex-1">
                         @csrf @method('DELETE')
                         <button type="submit" class="w-full px-8 py-3 bg-[#0052CC] text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all">Ya, hapus</button>

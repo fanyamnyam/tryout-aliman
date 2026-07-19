@@ -54,7 +54,7 @@
                 </button>
                 
                 <div x-show="openInbox" 
-                     @click.away="openInbox = false"
+                     @click.outside="openInbox = false"
                      x-transition:enter="transition ease-out duration-200"
                      class="absolute right-0 mt-3 w-80 bg-white border border-slate-100 rounded-[24px] shadow-2xl z-[100] overflow-hidden"
                      x-cloak>
@@ -135,11 +135,11 @@
         </div>
 
         {{-- RIWAYAT DETAIL & UNDUH PEMBAHASAN --}}
-        <div class="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden mb-24">
             <div class="p-8 border-b border-slate-100">
                 <h2 class="text-lg font-black text-slate-800">Riwayat & Unduh Pembahasan</h2>
             </div>
-            <div class="p-0 overflow-x-auto">
+            <div class="overflow-x-auto w-full">
                 <table class="w-full text-left border-collapse min-w-[600px]">
                     <thead>
                         <tr class="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest">

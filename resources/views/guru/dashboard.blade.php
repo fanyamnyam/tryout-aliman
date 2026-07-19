@@ -15,8 +15,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
 
             {{-- TRYOUT TERUNGGAH --}}
-            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm 
-                        hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group">
+            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-150 group">
                 <div class="flex items-center justify-between mb-6">
                     <div class="w-16 h-16 flex items-center justify-center overflow-hidden">
                         <img src="{{ asset('images/login.png') }}" class="w-full h-full object-contain transform group-hover:rotate-6 transition">
@@ -33,8 +32,7 @@
             </div>
 
             {{-- TRYOUT BERJALAN --}}
-            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm 
-                        hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group">
+            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-150 group">
                 <div class="flex items-center justify-between mb-6">
                     <div class="w-16 h-16">
                         <img src="{{ asset('images/guru.png') }}" class="w-full h-full object-contain transform group-hover:rotate-6 transition">
@@ -51,8 +49,7 @@
             </div>
 
             {{-- DRAFT TRYOUT --}}
-            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm 
-                        hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group">
+            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-150 group">
                 <div class="flex items-center justify-between mb-6">
                     <div class="w-16 h-16">
                         <img src="{{ asset('images/draft.png') }}" class="w-full h-full object-contain transform group-hover:rotate-6 transition">
@@ -62,15 +59,14 @@
                         <span class="text-4xl font-black text-slate-800 tracking-tighter">{{ $draft ?? 0 }}</span>
                     </div>
                 </div>
-                <button class="flex w-full items-center justify-between text-rose-600 font-bold text-xs hover:text-rose-700">
+                <a href="{{ route('guru.tryout.index') }}" class="flex items-center justify-between text-rose-600 font-bold text-xs hover:text-rose-700">
                     <span>Kelola Draft</span>
                     <i class="ph-bold ph-arrow-right"></i>
-                </button>
+                </a>
             </div>
 
             {{-- RATA-RATA NILAI --}}
-            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm 
-                        hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group">
+            <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-150 group">
                 <div class="flex items-center justify-between mb-6">
                     <div class="w-16 h-16">
                         <img src="{{ asset('images/orangtua.png') }}" class="w-full h-full object-contain transform group-hover:rotate-6 transition">
