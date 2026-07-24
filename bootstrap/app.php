@@ -25,7 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
 
-        // ... redirectTo tetap
+        $middleware->redirectGuestsTo(fn () => route('pilih-role'));
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
