@@ -1,4 +1,5 @@
 <x-exam-layout>
+    @section('title', 'Mengerjakan Tryout')
     @php
         $endTime = \Carbon\Carbon::parse($tryout->schedule)->addMinutes($tryout->duration);
         $remainingSeconds = now()->diffInSeconds($endTime, false);

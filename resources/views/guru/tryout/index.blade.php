@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Kelola Tryout')
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-black text-2xl text-[#0052CC] leading-tight">

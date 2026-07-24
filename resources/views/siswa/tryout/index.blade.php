@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Daftar Tryout')
     {{-- Inisialisasi default tab --}}
     <div class="px-10 pt-6 pb-10 bg-slate-50/30 min-h-screen" 
          x-data="{ 

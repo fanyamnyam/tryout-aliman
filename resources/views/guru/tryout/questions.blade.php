@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Bank Soal')
 
 <div class="relative bg-slate-50/50">
 

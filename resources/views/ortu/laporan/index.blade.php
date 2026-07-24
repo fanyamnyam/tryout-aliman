@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Laporan Nilai Anak')
 
 <div class="h-[calc(100vh-80px)] overflow-y-auto bg-slate-50/50 pb-24"
      x-data="{ 

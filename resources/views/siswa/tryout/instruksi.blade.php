@@ -1,4 +1,5 @@
 <x-exam-layout>
+    @section('title', 'Instruksi Tryout')
     {{-- Container di-setting py-6 supaya jarak card dengan atas/bawah browser tidak terlalu jauh --}}
     <div class="min-h-screen bg-slate-50/50 flex flex-col items-center justify-center py-6 px-8" x-data="{ 
         promises: [false, false, false, false],

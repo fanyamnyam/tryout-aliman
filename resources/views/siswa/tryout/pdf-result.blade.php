@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Laporan Hasil Tryout - SDIT Al Iman</title>
+    <title>SDIT Al Iman | Laporan Hasil Tryout</title>
     <style>
         @page { margin: 1.35cm; }
         body { font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif; color: #334155; line-height: 1.45; font-size: 11px; margin: 0; }

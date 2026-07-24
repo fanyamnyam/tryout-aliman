@@ -1,4 +1,5 @@
 <x-guest-layout>
+    @section('title', 'Login ' . ($role == 'orang_tua' ? 'Orang Tua' : ucfirst($role)))
     {{-- WRAPPER UTAMA --}}
     <div class="flex flex-col lg:flex-row h-screen w-full overflow-hidden bg-white">
         

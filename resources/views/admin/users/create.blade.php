@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Tambah Pengguna')
     <div class="max-w-4xl mx-auto py-10">
         
         {{-- HEADER DENGAN TOMBOL BACK --}}

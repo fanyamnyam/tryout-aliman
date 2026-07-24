@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Dokumen Soal - {{ $tryout->title }}</title>
+    <title>SDIT Al Iman | Dokumen Soal Tryout - {{ $tryout->title }}</title>
 
     @php
         $logoPath = public_path('images/logosdit.jpg');

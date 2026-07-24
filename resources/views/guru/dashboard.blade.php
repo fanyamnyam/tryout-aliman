@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Dashboard Guru')
     <div class="max-w-7xl mx-auto pb-12">
 
         {{-- HEADER --}}

@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'SDIT Al-Iman CBT') }}</title>
+        <title>{{ config('app.name', 'SDIT Al Iman CBT') }}@hasSection('title') | @yield('title')@endif</title>
+        <link rel="icon" type="image/png" href="{{ asset('images/logo_sdit.png') }}">
 
         <!-- Fonts & Icons -->
         <link rel="preconnect" href="https://fonts.bunny.net">

@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Dashboard Admin')
     <div class="max-w-5xl mx-auto"> <div class="mb-10">
             <h1 class="text-3xl font-[900] text-slate-800 tracking-tight">Ringkasan Data Pengguna</h1>
             <p class="text-slate-500 mt-1 font-medium">Klik pada kartu untuk mengelola data masing-masing role.</p>

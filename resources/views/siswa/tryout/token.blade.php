@@ -1,4 +1,5 @@
 <x-exam-layout>
+    @section('title', 'Verifikasi Token')
     <div class="min-h-screen bg-slate-50/30 flex items-center justify-center p-6">
         
         {{-- Card Validasi --}}

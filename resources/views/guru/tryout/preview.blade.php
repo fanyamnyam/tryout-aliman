@@ -11,6 +11,7 @@
 @endphp
 
 <x-app-layout>
+    @section('title', 'Preview Soal')
 {{-- Inisialisasi x-data untuk Modal Publish --}}
 <div x-data="{ openPublishModal: false }" class="bg-slate-50/50 pb-24">
     <div class="max-w-5xl ml-10 py-10 px-6">

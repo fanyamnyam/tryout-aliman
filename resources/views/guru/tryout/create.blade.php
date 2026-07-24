@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Tambah Tryout')
 
 <div class="relative bg-slate-50/50">
 

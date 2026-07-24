@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Dashboard Orang Tua')
     {{-- Container utama dengan padding seimbang --}}
     <div class="p-10 bg-slate-50/30 min-h-screen">
         

@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Detail Monitoring')
 <div class="h-[calc(100vh-80px)] overflow-y-auto bg-slate-50/50 pb-24">
     <div class="max-w-5xl mx-auto py-10 px-6">
         

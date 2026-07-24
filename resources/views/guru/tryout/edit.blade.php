@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Edit Tryout')
 
 <div class="relative bg-slate-50/50">
 

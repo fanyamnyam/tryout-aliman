@@ -1,4 +1,5 @@
 <x-app-layout>
+    @section('title', 'Kelola Pengguna')
     <div class="max-w-7xl mx-auto" x-data="{ openDeleteModal: false, deleteUrl: '', userName: '' }">
         
         {{-- 🔥 STICKY HEADER & FILTER --}}
